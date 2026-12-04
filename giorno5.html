@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ColorVibe 🌈 - Impara i Colori Italiano-Inglese</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (giocoso e leggibile per studenti) e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Font principale giocoso e ad alta leggibilità */
+    body {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 50%, #FDF2F8 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Animazione rimbalzo tattile al click sulla card */
+    @keyframes tactileBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.93); }
+      70% { transform: scale(1.06); }
+      100% { transform: scale(1.02); }
+    }
+    .animate-tactile {
+      animation: tactileBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Animazione onde sonore durante ascolto microfono */
+    @keyframes soundWave {
+      0%, 100% { height: 12px; }
+      50% { height: 34px; }
+    }
+    .wave-bar {
+      width: 6px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      animation: soundWave 0.7s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.05s; }
+
+    /* Pulsazione microfono attivo */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-listening {
+      animation: micPulse 1.4s infinite;
+    }
+
+    /* Animazione stella conquistata */
+    @keyframes starPop {
+      0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+      70% { transform: scale(1.3) rotate(12deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .star-badge {
+      animation: starPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Canvas coriandoli sopra tutto ma non bloccante */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
+
+  <!-- Canvas per la pioggia di coriandoli -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- HEADER & BARRA DEI PROGRESSI -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-2 border-indigo-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Titolo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-rose-500 via-amber-400 to-indigo-500 flex items-center justify-center text-2xl shadow-md">
+          🌈
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            ColorVibe
+          </h1>
+          <p class="text-xs sm:text-sm font-semibold text-slate-500 -mt-1">
+            Italiano • English
+          </p>
+        </div>
+      </div>
+
+      <!-- Barra Progresso & Controlli Rapidi -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Contatore Stelle -->
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-3.5 py-1.5 flex items-center gap-2 shadow-sm">
+          <span class="text-xl">⭐</span>
+          <div class="flex flex-col">
+            <span id="progress-label" class="text-sm sm:text-base font-bold text-amber-900">
+              Colori conquistati: 0 / 10
+            </span>
+            <div class="w-32 sm:w-40 h-2 bg-amber-200 rounded-full overflow-hidden mt-0.5">
+              <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pulsante Sfida Casuale -->
+        <button
+          id="random-btn"
+          onclick="pickRandomColor()"
+          class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold px-4 py-2.5 rounded-2xl shadow-md transition-all flex items-center gap-2 text-sm sm:text-base cursor-pointer"
+          title="Scegli un colore casuale da indovinare"
+        >
+          <span class="text-lg">🎲</span>
+          <span>Colore a Sorpresa</span>
+        </button>
+
+        <!-- Pulsante Reset -->
+        <button
+          id="reset-btn"
+          onclick="resetProgress()"
+          class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 font-bold p-2.5 rounded-2xl border-2 border-slate-200 transition-all cursor-pointer"
+          title="Ricomincia da zero"
+          aria-label="Azzera progressi"
+        >
+          🔄
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="max-w-6xl mx-auto px-4 pt-5 sm:pt-7 space-y-7">
+
+    <!-- PANNELLO INTERATTIVO DEL COLORE ATTIVO -->
+    <section
+      id="active-stage"
+      class="bg-white rounded-3xl p-5 sm:p-7 shadow-xl border-4 border-slate-200 transition-all duration-300 relative overflow-hidden"
+    >
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+        <!-- Anteprima Visiva Grande del Colore Attivo -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div
+            id="active-swatch"
+            onclick="speakActiveColor()"
+            class="w-full max-w-xs aspect-[4/3] sm:aspect-square max-h-60 rounded-3xl shadow-inner flex flex-col items-center justify-center p-4 cursor-pointer transition-all duration-300 border-4 relative group"
+            style="background-color: #FF3B30; border-color: rgba(0,0,0,0.12);"
+          >
+            <span id="active-emoji" class="text-6xl sm:text-7xl drop-shadow-md transform group-hover:scale-110 transition-transform">🍎</span>
+            <span id="active-star-indicator" class="hidden absolute top-3 right-3 text-3xl drop-shadow">⭐</span>
+            <span id="active-tap-hint" class="mt-3 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-black/20 text-white backdrop-blur-xs">
+              Tocca per ascoltare
+            </span>
+          </div>
+        </div>
+
+        <!-- Nomi Italiano/Inglese & Controlli Audio/Voce -->
+        <div class="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200">
+            <span>🎯 Colore Selezionato</span>
+          </div>
+
+          <!-- Nomi Grandi -->
+          <div class="space-y-1">
+            <p id="active-it-name" class="text-2xl sm:text-3xl font-bold text-slate-500">
+              Rosso
+            </p>
+            <h2 id="active-en-name" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900">
+              Red
+            </h2>
+          </div>
+
+          <!-- Pulsanti Interazione Principali -->
+          <div class="flex flex-col sm:flex-row w-full gap-3 pt-1">
+            <!-- 1. Pulsante Ascolta Pronuncia -->
+            <button
+              id="listen-btn"
+              onclick="speakActiveColor()"
+              class="flex-1 bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-900 font-extrabold text-lg sm:text-xl py-4 px-6 rounded-2xl shadow-lg border-b-4 border-amber-600 transition-all flex items-center justify-center gap-3 cursor-pointer"
+            >
+              <span class="text-2xl">🔊</span>
+              <span>Ascolta Pronuncia</span>
+            </button>
+
+            <!-- 2. Pulsante Clicca e Pronuncia -->
+            <button
+              id="speak-btn"
+              onclick="startSpeechRecognition()"
+              class="flex-1 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-lg sm:text-xl py-4 px-6 rounded-2xl shadow-lg border-b-4 border-emerald-700 transition-all flex items-center justify-center gap-3 cursor-pointer"
+            >
+              <span class="text-2xl">🎤</span>
+              <span>Clicca e Pronuncia</span>
+            </button>
+          </div>
+
+          <!-- Indicatore Onde Sonore (Visibile durante l'ascolto del microfono) -->
+          <div
+            id="listening-banner"
+            class="hidden w-full bg-rose-500 text-white rounded-2xl p-4 flex items-center justify-between gap-4 shadow-md"
+          >
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1 h-9 px-1">
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+              </div>
+              <div class="text-left">
+                <p class="font-extrabold text-base sm:text-lg">In ascolto... 🎙️</p>
+                <p class="text-xs sm:text-sm text-rose-100 font-medium">
+                  Pronuncia ad alta voce: <strong id="listening-target-word" class="underline">RED</strong>
+                </p>
+              </div>
+            </div>
+            <button
+              onclick="stopSpeechRecognition()"
+              class="bg-white/20 hover:bg-white/30 text-white font-bold text-xs sm:text-sm px-3 py-2 rounded-xl cursor-pointer"
+            >
+              Stop
+            </button>
+          </div>
+
+          <!-- Box Feedback Risultato (Successo, Riprova o Fallback) -->
+          <div
+            id="feedback-box"
+            class="w-full rounded-2xl p-4 border-2 bg-slate-50 border-slate-200 text-slate-700 font-semibold text-base sm:text-lg transition-all"
+          >
+            👆 Clicca su <strong>Ascolta Pronuncia</strong>, poi premi <strong>Clicca e Pronuncia</strong> e dillo in inglese!
+          </div>
+
+          <!-- Pannello Fallback (Appare automaticamente se il microfono non è supportato o bloccato) -->
+          <div
+            id="fallback-panel"
+            class="hidden w-full bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-3"
+          >
+            <div class="flex items-start gap-2.5 text-left">
+              <span class="text-2xl">💡</span>
+              <div>
+                <p class="font-bold text-amber-900 text-sm sm:text-base">
+                  Microfono non disponibile o bloccato nel browser
+                </p>
+                <p class="text-xs sm:text-sm text-amber-800">
+                  Pronuncia il colore ad alta voce con il tuo insegnante o compagno, poi scegli il nome inglese corretto qui sotto!
+                </p>
+              </div>
+            </div>
+            <div id="fallback-options" class="grid grid-cols-3 gap-2.5 pt-1">
+              <!-- Pulsanti generati dinamicamente -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- GRIGLIA DEI 10 COLORI -->
+    <section aria-label="Griglia dei 10 colori">
+      <div class="flex items-center justify-between mb-4 px-1">
+        <h3 class="text-lg sm:text-xl font-bold text-slate-700 flex items-center gap-2">
+          <span>🎨</span>
+          <span>Scegli un colore da imparare</span>
+        </h3>
+        <span class="text-xs sm:text-sm font-semibold text-slate-500">
+          Tocca una card per ascoltare
+        </span>
+      </div>
+
+      <div
+        id="colors-grid"
+        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-5"
+      >
+        <!-- Le 10 card vengono generate dinamicamente via JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * DATI DEI 10 COLORI
+     * Ogni colore include nome italiano, nome inglese, codice esadecimale,
+     * emoji rappresentativa, contrasto testo e omofoni accettati nel riconoscimento vocale.
+     */
+    const COLORS_DATA = [
+      {
+        id: 'red',
+        it: 'Rosso',
+        en: 'Red',
+        hex: '#FF3B30',
+        emoji: '🍎',
+        isLight: false,
+        synonyms: ['red', 'read', 'rad', 'fred', 'bread']
+      },
+      {
+        id: 'blue',
+        it: 'Blu',
+        en: 'Blue',
+        hex: '#007AFF',
+        emoji: '🐳',
+        isLight: false,
+        synonyms: ['blue', 'blew', 'blu', 'flu']
+      },
+      {
+        id: 'yellow',
+        it: 'Giallo',
+        en: 'Yellow',
+        hex: '#FFCC00',
+        emoji: '☀️',
+        isLight: true,
+        synonyms: ['yellow', 'hello', 'jello', 'yello']
+      },
+      {
+        id: 'green',
+        it: 'Verde',
+        en: 'Green',
+        hex: '#34C759',
+        emoji: '🐸',
+        isLight: false,
+        synonyms: ['green', 'grin', 'queen', 'screen']
+      },
+      {
+        id: 'orange',
+        it: 'Arancione',
+        en: 'Orange',
+        hex: '#FF9500',
+        emoji: '🍊',
+        isLight: false,
+        synonyms: ['orange', 'oranges', 'arrange']
+      },
+      {
+        id: 'purple',
+        it: 'Viola',
+        en: 'Purple',
+        hex: '#AF52DE',
+        emoji: '🍇',
+        isLight: false,
+        synonyms: ['purple', 'people', 'purples']
+      },
+      {
+        id: 'pink',
+        it: 'Rosa',
+        en: 'Pink',
+        hex: '#FF2D55',
+        emoji: '🌸',
+        isLight: false,
+        synonyms: ['pink', 'think', 'sink', 'link']
+      },
+      {
+        id: 'brown',
+        it: 'Marrone',
+        en: 'Brown',
+        hex: '#A2845E',
+        emoji: '🐻',
+        isLight: false,
+        synonyms: ['brown', 'crown', 'town', 'down', 'brawn']
+      },
+      {
+        id: 'black',
+        it: 'Nero',
+        en: 'Black',
+        hex: '#1C1C1E',
+        emoji: '🐈‍⬛',
+        isLight: false,
+        synonyms: ['black', 'back', 'block', 'blake']
+      },
+      {
+        id: 'white',
+        it: 'Bianco',
+        en: 'White',
+        hex: '#FFFFFF',
+        emoji: '☁️',
+        isLight: true,
+        hasBorder: true,
+        synonyms: ['white', 'wide', 'right', 'light', 'quite', 'why']
+      }
+    ];
+
+    // Stato dell'applicazione
+    let activeColor = COLORS_DATA[0];
+    let completedColors = new Set();
+    let recognition = null;
+    let isListening = false;
+    let micUnavailable = false;
+
+    // Riferimenti DOM
+    const colorsGridEl = document.getElementById('colors-grid');
+    const activeStageEl = document.getElementById('active-stage');
+    const activeSwatchEl = document.getElementById('active-swatch');
+    const activeEmojiEl = document.getElementById('active-emoji');
+    const activeItNameEl = document.getElementById('active-it-name');
+    const activeEnNameEl = document.getElementById('active-en-name');
+    const activeStarIndicatorEl = document.getElementById('active-star-indicator');
+    const activeTapHintEl = document.getElementById('active-tap-hint');
+    const feedbackBoxEl = document.getElementById('feedback-box');
+    const listeningBannerEl = document.getElementById('listening-banner');
+    const listeningTargetWordEl = document.getElementById('listening-target-word');
+    const speakBtnEl = document.getElementById('speak-btn');
+    const fallbackPanelEl = document.getElementById('fallback-panel');
+    const fallbackOptionsEl = document.getElementById('fallback-options');
+    const progressLabelEl = document.getElementById('progress-label');
+    const progressBarEl = document.getElementById('progress-bar');
+
+    /**
+     * Inizializza l'applicazione al caricamento della pagina
+     */
+    window.onload = function () {
+      loadSavedProgress();
+      renderColorGrid();
+      selectColor(activeColor.id, false);
+      initSpeechRecognition();
+      resizeConfettiCanvas();
+    };
+
+    /**
+     * Carica e salva i progressi nella sessione corrente (sessionStorage)
+     */
+    function loadSavedProgress() {
+      try {
+        const saved = sessionStorage.getItem('colorvibe_completed');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            completedColors = new Set(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('SessionStorage non disponibile:', e);
+      }
+      updateProgressUI();
+    }
+
+    function saveProgress() {
+      try {
+        sessionStorage.setItem('colorvibe_completed', JSON.stringify([...completedColors]));
+      } catch (e) {
+        console.warn('Impossibile salvare progresso:', e);
+      }
+    }
+
+    /**
+     * Genera la griglia delle 10 card colorate
+     */
+    function renderColorGrid() {
+      colorsGridEl.innerHTML = '';
+
+      COLORS_DATA.forEach((color) => {
+        const isCompleted = completedColors.has(color.id);
+        const isSelected = activeColor.id === color.id;
+
+        const card = document.createElement('button');
+        card.id = `card-${color.id}`;
+        card.type = 'button';
+        card.onclick = () => handleCardClick(color.id);
+
+        // Classi dinamiche per contrasto, bordo e selezione
+        const textColorClass = color.isLight ? 'text-slate-900' : 'text-white';
+        const subTextColorClass = color.isLight ? 'text-slate-700' : 'text-white/90';
+        const borderClass = color.hasBorder
+          ? 'border-4 border-slate-300'
+          : 'border-4 border-transparent';
+        const ringClass = isSelected
+          ? 'ring-4 ring-indigo-500 ring-offset-2 scale-[1.02]'
+          : 'hover:scale-[1.03]';
+
+        card.className = `relative rounded-3xl p-4 sm:p-5 shadow-md hover:shadow-xl transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer ${textColorClass} ${borderClass} ${ringClass}`;
+        card.style.backgroundColor = color.hex;
+
+        card.innerHTML = `
+          ${
+            isCompleted
+              ? `<span class="star-badge absolute top-2.5 right-2.5 text-2xl sm:text-3xl drop-shadow" title="Colore conquistato!">⭐</span>`
+              : `<span class="absolute top-2.5 right-2.5 text-lg opacity-40">☆</span>`
+          }
+          <span class="text-4xl sm:text-5xl mb-2 drop-shadow-sm">${color.emoji}</span>
+          <span class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">${color.en}</span>
+          <span class="text-sm sm:text-base font-semibold ${subTextColorClass} mt-0.5">${color.it}</span>
+        `;
+
+        colorsGridEl.appendChild(card);
+      });
+    }
+
+    /**
+     * Gestisce il click su una card colore:
+     * anima la card, aggiorna il pannello attivo e pronuncia il colore in inglese
+     */
+    function handleCardClick(colorId) {
+      stopSpeechRecognition();
+      selectColor(colorId, true);
+
+      // Applica animazione rimbalzo tattile sulla card cliccata
+      const cardEl = document.getElementById(`card-${colorId}`);
+      if (cardEl) {
+        cardEl.classList.remove('animate-tactile');
+        void cardEl.offsetWidth; // Reflow per riavviare l'animazione
+        cardEl.classList.add('animate-tactile');
+      }
+    }
+
+    /**
+     * Imposta il colore attivo nel pannello principale
+     */
+    function selectColor(colorId, shouldSpeak = true) {
+      const found = COLORS_DATA.find((c) => c.id === colorId);
+      if (!found) return;
+
+      activeColor = found;
+      const isCompleted = completedColors.has(activeColor.id);
+
+      // Aggiorna Swatch Visivo
+      activeSwatchEl.style.backgroundColor = activeColor.hex;
+      activeSwatchEl.style.borderColor = activeColor.hasBorder ? '#CBD5E1' : 'rgba(0,0,0,0.12)';
+      activeEmojiEl.textContent = activeColor.emoji;
+
+      // Contrasto etichetta interna sullo swatch
+      if (activeColor.isLight) {
+        activeTapHintEl.className = 'mt-3 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900/10 text-slate-800';
+      } else {
+        activeTapHintEl.className = 'mt-3 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-black/25 text-white';
+      }
+
+      // Mostra/nascondi stella sullo swatch attivo
+      if (isCompleted) {
+        activeStarIndicatorEl.classList.remove('hidden');
+      } else {
+        activeStarIndicatorEl.classList.add('hidden');
+      }
+
+      // Aggiorna Testi Italiano e Inglese
+      activeItNameEl.textContent = activeColor.it;
+      activeEnNameEl.textContent = activeColor.en;
+      listeningTargetWordEl.textContent = activeColor.en.toUpperCase();
+
+      // Aggiorna bordo del pannello principale con il colore scelto (o grigio se bianco)
+      activeStageEl.style.borderColor = activeColor.id === 'white' ? '#CBD5E1' : activeColor.hex;
+
+      // Ripristina feedback standard
+      setFeedback(
+        `👆 Ascolta come si dice <strong>${activeColor.it}</strong> in inglese (<strong>${activeColor.en}</strong>), poi clicca il microfono e pronuncialo!`,
+        'neutral'
+      );
+
+      // Se siamo in modalità fallback, aggiorna le opzioni
+      if (micUnavailable) {
+        renderFallbackOptions();
+      }
+
+      renderColorGrid();
+
+      if (shouldSpeak) {
+        speakActiveColor();
+      }
+    }
+
+    /**
+     * Sintesi Vocale (Text-to-Speech) in inglese (en-US, velocità 0.9)
+     */
+    function speakActiveColor() {
+      if (!('speechSynthesis' in window)) {
+        setFeedback('⚠️ Il tuo browser non supporta la sintesi vocale audio.', 'warning');
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(activeColor.en);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        utterance.pitch = 1.05;
+
+        // Seleziona preferibilmente una voce inglese nativa
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice =
+          voices.find((v) => v.lang === 'en-US' && v.name.includes('Google')) ||
+          voices.find((v) => v.lang.startsWith('en-US')) ||
+          voices.find((v) => v.lang.startsWith('en'));
+        if (enVoice) {
+          utterance.voice = enVoice;
+        }
+
+        // Effetto visivo sul pulsante Ascolta
+        activeSwatchEl.classList.add('scale-105');
+        utterance.onend = () => activeSwatchEl.classList.remove('scale-105');
+        utterance.onerror = () => activeSwatchEl.classList.remove('scale-105');
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.error('Errore TTS:', err);
+      }
+    }
+
+    // Precarica le voci di sintesi vocale su Chrome/Edge
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    /**
+     * Configura Web Speech API (SpeechRecognition)
+     */
+    function initSpeechRecognition() {
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognitionAPI) {
+        enableFallbackMode('Il tuo browser non supporta il riconoscimento vocale.');
+        return;
+      }
+
+      try {
+        recognition = new SpeechRecognitionAPI();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 5;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          listeningBannerEl.classList.remove('hidden');
+          speakBtnEl.classList.add('mic-listening', 'bg-rose-600', 'border-rose-800');
+          speakBtnEl.classList.remove('bg-emerald-500', 'border-emerald-700');
+          speakBtnEl.innerHTML = `<span class="text-2xl">🎙️</span><span>Sto ascoltando...</span>`;
+        };
+
+        recognition.onresult = (event) => {
+          const alternatives = [];
+          for (let i = 0; i < event.results[0].length; i++) {
+            alternatives.push(event.results[0][i].transcript.trim().toLowerCase());
+          }
+          evaluatePronunciation(alternatives);
+        };
+
+        recognition.onerror = (event) => {
+          console.warn('SpeechRecognition error:', event.error);
+          resetMicButtonUI();
+
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            enableFallbackMode('Permesso microfono negato o bloccato.');
+          } else if (event.error === 'no-speech') {
+            setFeedback(
+              `🤫 Non ho sentito nessuna voce! Avvicinati al microfono e riprova a dire <strong>"${activeColor.en}"</strong>.`,
+              'warning'
+            );
+          } else {
+            enableFallbackMode('Impossibile usare il microfono in questo ambiente.');
+          }
+        };
+
+        recognition.onend = () => {
+          resetMicButtonUI();
+        };
+      } catch (e) {
+        enableFallbackMode('Errore di inizializzazione del microfono.');
+      }
+    }
+
+    /**
+     * Avvia l'ascolto del microfono
+     */
+    function startSpeechRecognition() {
+      if (micUnavailable || !recognition) {
+        enableFallbackMode('Usa la verifica rapida qui sotto per esercitarti!');
+        return;
+      }
+
+      if (isListening) {
+        stopSpeechRecognition();
+        return;
+      }
+
+      // Ferma eventuale sintesi vocale prima di ascoltare
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      try {
+        recognition.start();
+      } catch (err) {
+        console.warn('Errore avvio microfono:', err);
+        enableFallbackMode('Microfono non avviabile in questa finestra.');
+      }
+    }
+
+    /**
+     * Interrompe l'ascolto del microfono
+     */
+    function stopSpeechRecognition() {
+      if (recognition && isListening) {
+        try {
+          recognition.stop();
+        } catch (e) {
+          // Ignora se già fermo
+        }
+      }
+      resetMicButtonUI();
+    }
+
+    function resetMicButtonUI() {
+      isListening = false;
+      listeningBannerEl.classList.add('hidden');
+      speakBtnEl.classList.remove('mic-listening', 'bg-rose-600', 'border-rose-800');
+      speakBtnEl.classList.add('bg-emerald-500', 'border-emerald-700');
+      speakBtnEl.innerHTML = `<span class="text-2xl">🎤</span><span>Clicca e Pronuncia</span>`;
+    }
+
+    /**
+     * Valuta le alternative riconosciute dal microfono confrontandole con il colore target e i suoi omofoni
+     */
+    function evaluatePronunciation(alternatives) {
+      const targetWords = activeColor.synonyms.map((w) => w.toLowerCase());
+      let matched = false;
+
+      for (const transcript of alternatives) {
+        // Pulisce punteggiatura e controlla sia la frase intera che le singole parole
+        const cleanTranscript = transcript.replace(/[.,!?]/g, '').trim();
+        const words = cleanTranscript.split(/\s+/);
+
+        if (
+          targetWords.includes(cleanTranscript) ||
+          words.some((word) => targetWords.includes(word))
+        ) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (matched) {
+        handleCorrectAnswer();
+      } else {
+        const heardText = alternatives[0] ? `"${alternatives[0]}"` : 'qualcosa di poco chiaro';
+        playTryAgainSound();
+        setFeedback(
+          `🤔 Ho capito <strong>${heardText}</strong>. Riascolta bene <strong>"${activeColor.en}"</strong> 🔊 e riprova, ce la puoi fare! 💪`,
+          'error'
+        );
+      }
+    }
+
+    /**
+     * Azioni eseguite quando l'alunno pronuncia correttamente il colore
+     */
+    function handleCorrectAnswer() {
+      completedColors.add(activeColor.id);
+      saveProgress();
+      updateProgressUI();
+      renderColorGrid();
+
+      activeStarIndicatorEl.classList.remove('hidden');
+      playVictoryChord();
+      launchConfetti();
+
+      const remaining = COLORS_DATA.length - completedColors.size;
+      if (remaining === 0) {
+        setFeedback(
+          `🏆 INCREDIBILE! Hai pronunciato correttamente TUTTI I 10 COLORI in inglese! Sei un campione! 🌟🎉`,
+          'success'
+        );
+      } else {
+        setFeedback(
+          `🎉 Bravissimo! Pronuncia perfetta di <strong>"${activeColor.en}"</strong>! Hai guadagnato una stella ⭐ (ne mancano ${remaining})!`,
+          'success'
+        );
+      }
+    }
+
+    /**
+     * Attiva la modalità fallback interattiva se il microfono non è disponibile
+     */
+    function enableFallbackMode(reason) {
+      micUnavailable = true;
+      fallbackPanelEl.classList.remove('hidden');
+      setFeedback(`ℹ️ ${reason} Usa i pulsanti qui sotto dopo aver pronunciato il colore ad alta voce!`, 'warning');
+      renderFallbackOptions();
+    }
+
+    function renderFallbackOptions() {
+      // Sceglie il colore corretto + 2 distrattori casuali
+      const distractors = COLORS_DATA.filter((c) => c.id !== activeColor.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 2);
+
+      const choices = [activeColor, ...distractors].sort(() => Math.random() - 0.5);
+
+      fallbackOptionsEl.innerHTML = '';
+      choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = choice.en;
+        btn.className =
+          'bg-white hover:bg-indigo-50 active:scale-95 text-slate-800 font-extrabold py-2.5 px-3 rounded-xl border-2 border-amber-300 shadow-xs transition-all cursor-pointer text-base sm:text-lg';
+        btn.onclick = () => {
+          if (choice.id === activeColor.id) {
+            handleCorrectAnswer();
+            renderFallbackOptions();
+          } else {
+            playTryAgainSound();
+            setFeedback(
+              `🤔 Non è <strong>${choice.en}</strong>! Riascolta il suono con 🔊 e riprova!`,
+              'error'
+            );
+          }
+        };
+        fallbackOptionsEl.appendChild(btn);
+      });
+    }
+
+    /**
+     * Aggiorna il box dei messaggi di feedback con colori chiari e leggibili
+     */
+    function setFeedback(htmlMessage, type = 'neutral') {
+      feedbackBoxEl.innerHTML = htmlMessage;
+      feedbackBoxEl.className = 'w-full rounded-2xl p-4 border-2 font-semibold text-base sm:text-lg transition-all ';
+
+      if (type === 'success') {
+        feedbackBoxEl.className += 'bg-emerald-50 border-emerald-400 text-emerald-900 shadow-sm';
+      } else if (type === 'error') {
+        feedbackBoxEl.className += 'bg-rose-50 border-rose-300 text-rose-900';
+      } else if (type === 'warning') {
+        feedbackBoxEl.className += 'bg-amber-50 border-amber-300 text-amber-900';
+      } else {
+        feedbackBoxEl.className += 'bg-slate-50 border-slate-200 text-slate-700';
+      }
+    }
+
+    /**
+     * Sfida Casuale: sceglie un colore non ancora completato (o uno qualsiasi se tutti completati)
+     */
+    function pickRandomColor() {
+      const uncompleted = COLORS_DATA.filter((c) => !completedColors.has(c.id));
+      const pool = uncompleted.length > 0 ? uncompleted : COLORS_DATA;
+
+      // Evita di riscegliere lo stesso colore se ce ne sono altri disponibili
+      const filteredPool = pool.length > 1 ? pool.filter((c) => c.id !== activeColor.id) : pool;
+      const randomChoice = filteredPool[Math.floor(Math.random() * filteredPool.length)];
+
+      handleCardClick(randomChoice.id);
+      setFeedback(
+        `🎲 Sfida Casuale! Come si pronuncia <strong>${randomChoice.it}</strong> in inglese? Clicca il microfono e dillo!`,
+        'neutral'
+      );
+    }
+
+    /**
+     * Aggiorna la barra dei progressi e il contatore stelle
+     */
+    function updateProgressUI() {
+      const count = completedColors.size;
+      const total = COLORS_DATA.length;
+      const percentage = Math.round((count / total) * 100);
+
+      progressLabelEl.textContent = `Colori conquistati: ${count} / ${total}`;
+      progressBarEl.style.width = `${percentage}%`;
+    }
+
+    /**
+     * Azzera i progressi della sessione senza usare window.confirm()
+     */
+    function resetProgress() {
+      completedColors.clear();
+      saveProgress();
+      updateProgressUI();
+      activeStarIndicatorEl.classList.add('hidden');
+      renderColorGrid();
+      setFeedback('🔄 Progressi azzerati! Pronto per una nuova sessione di allenamento!', 'neutral');
+    }
+
+    /**
+     * EFFETTI SONORI CON WEB AUDIO API (Nessun file esterno richiesto)
+     */
+    function playVictoryChord() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+
+        // Accordo maggiore festoso ascendente: Do5 - Mi5 - Sol5 - Do6
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + idx * 0.08 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.55);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(ctx.currentTime + idx * 0.08);
+          osc.stop(ctx.currentTime + idx * 0.08 + 0.6);
+        });
+      } catch (e) {
+        console.warn('Web Audio API non disponibile:', e);
+      }
+    }
+
+    function playTryAgainSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(250, ctx.currentTime + 0.25);
+
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + 0.3);
+      } catch (e) {
+        // Ignora
+      }
+    }
+
+    /**
+     * ANIMAZIONE CORIANDOLI SU CANVAS
+     */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+
+    function launchConfetti() {
+      const palette = ['#FF3B30', '#007AFF', '#FFCC00', '#34C759', '#FF9500', '#AF52DE', '#FF2D55'];
+      for (let i = 0; i < 95; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 120,
+          size: 7 + Math.random() * 7,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          speedY: 3 + Math.random() * 4.5,
+          speedX: (Math.random() - 0.5) * 4,
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 10
+        });
+      }
+
+      if (!confettiAnimId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      confettiParticles.forEach((p) => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+        p.rotation += p.rotationSpeed;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        confettiCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter((p) => p.y < confettiCanvas.height + 30);
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+  </script>
+</body>
+</html>

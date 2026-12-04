@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+
+<html lang="it">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Trova il Colore! / Find the Colour!</title>
+
+<style>
+
+  body { font-family: 'Comic Sans MS', sans-serif; text-align: center; background: #fdf6ff; margin: 0; padding: 20px; }
+
+  h1 { color: #6d4aff; }
+
+  .emoji { font-size: 90px; margin: 20px; }
+
+  .buttons button {
+
+    font-size: 26px; padding: 15px 30px; margin: 10px; border-radius: 15px;
+
+    border: none; cursor: pointer; color: white; transition: transform .1s;
+
+  }
+
+  .buttons button:hover { transform: scale(1.1); }
+
+  #feedback { font-size: 34px; min-height: 50px; margin-top: 15px; }
+
+  #score { font-size: 24px; color: #444; }
+
+  .rosso { background: #e53935; } .blu { background: #1e88e5; }
+
+  .giallo { background: #fdd835; color: #444 !important; }
+
+  .verde { background: #43a047; } .arancione { background: #fb8c00; }
+
+  .viola { background: #8e24aa; } .rosa { background: #ec407a; }
+
+</style>
+
+</head>
+
+<body>
+
+  <h1>🎨 Trova il Colore! / Find the Colour!</h1>
+
+  <div class="emoji" id="obj">🍎</div>
+
+  <div style="font-size:28px;" id="question"></div>
+
+  <div class="buttons" id="buttons"></div>
+
+  <div id="feedback"></div>
+
+  <div id="score">⭐ Punti: 0 / Stars: 0</div>
+
+ 
+
+<script>
+
+const objects = [
+
+  { emoji: "🍎", it: "la mela", en: "the apple", color: "rosso", it_c: "Rosso", en_c: "Red" },
+
+  { emoji: "🐸", it: "la rana", en: "the frog", color: "verde", it_c: "Verde", en_c: "Green" },
+
+  { emoji: "🍌", it: "la banana", en: "the banana", color: "giallo", it_c: "Giallo", en_c: "Yellow" },
+
+  { emoji: "🐳", it: "la balena", en: "the whale", color: "blu", it_c: "Blu", en_c: "Blue" },
+
+  { emoji: "🍊", it: "l'arancia", en: "the orange", color: "arancione", it_c: "Arancione", en_c: "Orange" },
+
+  { emoji: "🍇", it: "l'uva", en: "the grapes", color: "viola", it_c: "Viola", en_c: "Purple" },
+
+  { emoji: "🌷", it: "il tulipano", en: "the tulip", color: "rosa", it_c: "Rosa", en_c: "Pink" },
+
+  { emoji: "❤️", it: "il cuore", en: "the heart", color: "rosso", it_c: "Rosso", en_c: "Red" }
+
+];
+
+const colors = ["rosso","giallo","verde","blu","arancione","viola","rosa"];
+
+const itNames = { rosso:"Rosso", giallo:"Giallo", verde:"Verde", blu:"Blu", arancione:"Arancione", viola:"Viola", rosa:"Rosa" };
+
+const enNames = { rosso:"Red", giallo:"Yellow", verde:"Green", blu:"Blue", arancione:"Orange", viola:"Purple", rosa:"Pink" };
+
+ 
+
+let score = 0, round = 0, current = null, askEnglish = false;
+
+ 
+
+function shuffle(a) { return a.sort(() => Math.random() - 0.5); }
+
+ 
+
+function nextRound() {
+
+  if (round >= objects.length) {
+
+    document.getElementById("obj").textContent = "🏆";
+
+    document.getElementById("question").textContent = "Bravissimo! / Well done!";
+
+    document.getElementById("buttons").innerHTML = "";
+
+    document.getElementById("feedback").textContent = "🎉 Hai finito! Riprova per giocare ancora!";
+
+    setTimeout(() => { score = 0; round = 0; nextRound(); }, 4000);
+
+    return;
+
+  }
+
+  current = objects[round];
+
+  askEnglish = !askEnglish; // alterna italiano e inglese
+
+  document.getElementById("obj").textContent = current.emoji;
+
+  document.getElementById("question").textContent = askEnglish
+
+    ? "What colour is " + current.en + "?"
+
+    : "Di che colore è " + current.it + "?";
+
+ 
+
+  // opzioni: colore giusto + 2 sbagliati
+
+  const wrong = shuffle(colors.filter(c => c !== current.color)).slice(0, 2);
+
+  const options = shuffle([current.color, ...wrong]);
+
+ 
+
+  const btns = document.getElementById("buttons");
+
+  btns.innerHTML = "";
+
+  options.forEach(c => {
+
+    const b = document.createElement("button");
+
+    b.className = c;
+
+    b.textContent = askEnglish ? enNames[c] : itNames[c];
+
+    b.onclick = () => answer(c);
+
+    btns.appendChild(b);
+
+  });
+
+}
+
+ 
+
+function answer(c) {
+
+  const fb = document.getElementById("feedback");
+
+  if (c === current.color) {
+
+    score++;
+
+    fb.textContent = askEnglish ? "✅ Correct! " + enNames[c] + "!" : "✅ Bravo! È " + itNames[c] + "!";
+
+  } else {
+
+    fb.textContent = askEnglish
+
+      ? "❌ Try again! It's " + enNames[current.color] + "!"
+
+      : "❌ Riprova! È " + itNames[current.color] + "!";
+
+  }
+
+  document.getElementById("score").textContent = "⭐ Punti: " + score + " / Stars: " + score;
+
+  round++;
+
+  setTimeout(nextRound, 1500);
+
+}
+
+ 
+
+nextRound();
+
+</script>
+
+</body>
+
+</html>
+
+ 

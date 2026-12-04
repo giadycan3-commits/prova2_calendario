@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Il Cacciatore di Decine e Unità - Edizione Completa UDL</title>
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM UDL: DECINE = ROSSO (#E53935), UNITÀ = BLU (#1E88E5)
+       100% Auto-contenuto, Zero Dipendenze Esterne, Ottimizzato LIM & Sites
+       ===================================================================== */
+    :root {
+      --da-red: #e53935;
+      --da-red-dark: #991b1b;
+      --da-red-soft: #ffcdd2;
+      --u-blue: #1e88e5;
+      --u-blue-dark: #1e3a8a;
+      --u-blue-soft: #bbdefb;
+      --gold: #facc15;
+      --gold-dark: #a16207;
+      --navy: #0f172a;
+      --slate: #1e293b;
+      --emerald: #059669;
+      --surface: #ffffff;
+      --shadow-3d: 0 5px 0 rgba(15, 23, 42, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Verdana', 'Segoe UI', Tahoma, Geneva, sans-serif;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: var(--navy);
+      min-height: 100vh;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-x: hidden;
+    }
+
+    .game-shell {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    /* Pulsanti 3D Tattili ad Alta Accessibilità per LIM e Touch */
+    .btn-udl {
+      font-family: inherit;
+      font-weight: 800;
+      border-radius: 14px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font-size: 14px;
+      line-height: 1.2;
+      box-shadow: var(--shadow-3d);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+
+    .btn-udl:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-udl:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.28);
+    }
+    .btn-udl:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* =====================================================================
+       1. BARRA SUPERIORE: TITOLO, PERSONAGGIO, MONDO, DIFFICOLTÀ, AUDIO
+       ===================================================================== */
+    .top-bar {
+      background: var(--navy);
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: #ffffff;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .game-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+
+    .controls-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #475569;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .pill-btn.active {
+      background: var(--gold);
+      color: var(--navy);
+      border-color: #854d0e;
+    }
+
+    .stars-badge {
+      background: #1e293b;
+      border: 2.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 900;
+      font-size: 15px;
+      color: #fef08a;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       2. SELETTORE RAPIDO DELLE 3 MODALITÀ DI GIOCO
+       ===================================================================== */
+    .modes-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-tab {
+      background: #ffffff;
+      color: var(--navy);
+      border: 3px solid #94a3b8;
+      border-radius: 16px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: var(--shadow-3d);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      border-color: #854d0e;
+      transform: translateY(-1px);
+    }
+
+    /* =====================================================================
+       3. AREA PRINCIPALE: ARENA CANVAS (SINISTRA) + PANNELLO ABACO (DESTRA)
+       ===================================================================== */
+    .play-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 10px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .left-arena-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Barra Vocale Gentile */
+    .voice-banner {
+      background: #fffbeb;
+      border: 3px solid #f59e0b;
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .voice-msg {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    /* Cornice Canvas */
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      border-radius: 22px;
+      border: 4px solid var(--gold);
+      overflow: hidden;
+      background: #38bdf8;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      touch-action: none;
+    }
+
+    canvas#game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Pulsanti Touch Grandi Sinistra / Raggio Magico / Destra per LIM */
+    .touch-controls {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+    }
+
+    .btn-move {
+      padding: 13px 14px;
+      font-size: 20px;
+      font-weight: 900;
+      background: #1e293b;
+      color: var(--gold);
+      border-color: var(--gold);
+      border-radius: 18px;
+    }
+
+    .btn-move:active, .btn-move.pressed {
+      background: #334155;
+      transform: translateY(3px);
+    }
+
+    @keyframes pulseRay {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.85), var(--shadow-3d); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(229, 57, 53, 0), var(--shadow-3d); }
+    }
+
+    .btn-ray-ready {
+      background: var(--da-red) !important;
+      color: #ffffff !important;
+      border-color: #ffffff !important;
+      animation: pulseRay 1s infinite;
+    }
+
+    /* =====================================================================
+       4. PANNELLO DESTRO: OBIETTIVO & ABACO POSIZIONALE "da | u" SINCRONIZZATO
+       ===================================================================== */
+    .abacus-sidebar {
+      background: var(--surface);
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Scheda Obiettivo / Indovinello */
+    .mission-card {
+      background: #fef9c3;
+      border: 3px solid var(--gold-dark);
+      border-radius: 18px;
+      padding: 10px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mission-target-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .target-digits-badge {
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1;
+      background: #ffffff;
+      border: 3px solid var(--navy);
+      border-radius: 14px;
+      padding: 6px 14px;
+    }
+
+    .riddle-box {
+      font-size: 18px;
+      font-weight: 900;
+      color: #1e1b4b;
+      background: #e0e7ff;
+      border: 2.5px solid #4338ca;
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    /* Anteprima Aiuto Visivo */
+    .visual-hint-strip {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 5px 8px;
+      background: #ffffff;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+    }
+
+    .mini-rod {
+      width: 10px;
+      height: 36px;
+      background: var(--da-red);
+      border: 1.5px solid var(--da-red-dark);
+      border-radius: 3px;
+    }
+
+    .mini-u-wrap {
+      display: grid;
+      grid-template-columns: repeat(5, 11px);
+      gap: 3px;
+    }
+
+    .mini-u-dot {
+      width: 11px;
+      height: 11px;
+      background: var(--u-blue);
+      border: 1.5px solid var(--u-blue-dark);
+      border-radius: 3px;
+    }
+
+    /* Abaco / Tabella Posizionale "da | u" in tempo reale */
+    .pos-table {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .pos-col {
+      border-radius: 16px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 185px;
+    }
+
+    .pos-col.da {
+      background: var(--da-red-soft);
+      border: 3.5px solid var(--da-red);
+    }
+
+    .pos-col.u {
+      background: var(--u-blue-soft);
+      border: 3.5px solid var(--u-blue);
+    }
+
+    .pos-col-head {
+      text-align: center;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 16px;
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .pos-col.da .pos-col-head { background: var(--da-red); }
+    .pos-col.u .pos-col-head { background: var(--u-blue); }
+
+    .pos-blocks-area {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 4px;
+      flex-wrap: wrap;
+    }
+
+    .sidebar-rod {
+      width: 16px;
+      height: 108px;
+      background: var(--da-red);
+      border: 2px solid var(--da-red-dark);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-rod-cell {
+      flex: 1;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .sidebar-rod-cell:last-child { border-bottom: none; }
+
+    .sidebar-u-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 24px);
+      grid-auto-rows: 24px;
+      gap: 5px;
+      align-content: end;
+    }
+
+    .sidebar-cube {
+      width: 24px;
+      height: 24px;
+      background: var(--u-blue);
+      border: 2px solid var(--u-blue-dark);
+      border-radius: 5px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pos-col-digit {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 900;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 2px 0;
+    }
+
+    /* Riepilogo Totale nello Zaino */
+    .total-strip {
+      background: var(--navy);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       5. OVERLAYS (SCHERMATA INIZIALE, PAUSA LIM, VITTORIA, TROFEI & DIPLOMA)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .canvas-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+      border: 5px solid var(--gold);
+      border-radius: 26px;
+      padding: 20px 24px;
+      max-width: 760px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .choice-card {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .choice-card.selected {
+      background: #fef08a;
+      border-color: var(--navy);
+      box-shadow: 0 4px 0 var(--navy);
+    }
+
+    /* Quaderno Trofei */
+    .trophies-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .trophy-item {
+      background: #f1f5f9;
+      border: 3px solid #94a3b8;
+      border-radius: 16px;
+      padding: 10px;
+      opacity: 0.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .trophy-item.unlocked {
+      background: #fef9c3;
+      border-color: var(--gold-dark);
+      opacity: 1;
+    }
+
+    /* Diploma Nominativo Stampabile */
+    .diploma-frame {
+      background: linear-gradient(180deg, #fffdf7 0%, #fef3c7 100%);
+      border: 8px double #b45309;
+      border-radius: 22px;
+      padding: 18px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .diploma-input {
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 3px solid var(--navy);
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .play-grid { grid-template-columns: 1fr; }
+      .modes-strip { grid-template-columns: 1fr; }
+      .setup-grid, .trophies-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #diploma-print-box, #diploma-print-box * { visibility: visible; }
+      #diploma-print-box {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        border: 6px solid #b45309 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- ===================================================================
+         1. BARRA SUPERIORE DI CONTROLLO (PERSONAGGIO, MONDO, LIVELLO, AUDIO)
+         =================================================================== -->
+    <header class="top-bar">
+      <div class="title-group">
+        <span style="font-size:26px;">🎯</span>
+        <div>
+          <div class="game-title">IL CACCIATORE DI DECINE E UNITÀ</div>
+          <div style="font-size:11px; color:#bae6fd; font-weight:700;">Edizione Completa UDL • LIM &amp; Google Sites</div>
+        </div>
+      </div>
+
+      <div class="controls-cluster">
+        <!-- Selettore Personaggio -->
+        <button class="btn-udl pill-btn" style="background:#38bdf8; color:#0f172a; border-color:#ffffff;" onclick="cycleHero()">
+          <span id="hud-hero-icon">🤖</span><span id="hud-hero-name">ROBY</span>
+        </button>
+
+        <!-- Selettore Mondo -->
+        <button class="btn-udl pill-btn" style="background:#fde047; color:#0f172a; border-color:#ffffff;" onclick="cycleWorld()">
+          <span id="hud-world-icon">🏜️</span><span id="hud-world-name">PIRAMIDI</span>
+        </button>
+
+        <!-- 3 Livelli di Difficoltà -->
+        <button id="diff-1" class="btn-udl pill-btn active" onclick="setDifficulty(1)">Lv.1 (1-20)</button>
+        <button id="diff-2" class="btn-udl pill-btn" onclick="setDifficulty(2)">Lv.2 (10-50)</button>
+        <button id="diff-3" class="btn-udl pill-btn" onclick="setDifficulty(3)">Lv.3 (20-99)</button>
+
+        <!-- Pausa LIM -->
+        <button id="btn-pause" class="btn-udl pill-btn" style="background:#f59e0b; color:#0f172a; border-color:#ffffff;" onclick="togglePause()">
+          <span id="pause-icon">⏸️</span><span id="pause-text">PAUSA</span>
+        </button>
+
+        <!-- Stelle & Premi/Diploma -->
+        <div class="stars-badge" onclick="openTrophiesModal()" title="Apri Quaderno dei Trofei e Diploma">
+          <span>⭐</span><span id="stars-count">0</span>
+          <span style="font-size:12px; background:#facc15; color:#0f172a; padding:2px 7px; border-radius:999px; margin-left:3px;">🏆 PREMI</span>
+        </div>
+
+        <!-- Audio ON/OFF -->
+        <button id="btn-audio" class="btn-udl pill-btn" style="background:#10b981; color:#ffffff; border-color:#ffffff;" onclick="toggleAudio()">
+          <span id="audio-icon">🔊</span><span id="audio-label">ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         2. SELETTORE DELLE 3 MODALITÀ DI GIOCO
+         =================================================================== -->
+    <nav class="modes-strip" aria-label="Modalità di gioco">
+      <button id="mode-btn-1" class="mode-tab active" onclick="setGameMode(1)">
+        <span>🎯</span><span>1. CACCIA AL NUMERO</span>
+      </button>
+      <button id="mode-btn-2" class="mode-tab" onclick="setGameMode(2)">
+        <span>⚡</span><span>2. SFIDA DEL CAMBIO (10 u → 1 da)</span>
+      </button>
+      <button id="mode-btn-3" class="mode-tab" onclick="setGameMode(3)">
+        <span>🔍</span><span>3. NUMERO MISTERIOSO</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================
+         3. AREA DI GIOCO PRINCIPALE (CANVAS + PANNELLO ABACO "da | u")
+         =================================================================== -->
+    <main class="play-grid">
+      <!-- COLONNA SINISTRA: BARRA VOCALE + CANVAS + CONTROLLI TOUCH -->
+      <div class="left-arena-col">
+        <div class="voice-banner">
+          <div id="voice-feedback-text" class="voice-msg">
+            Benvenuto! Muovi Roby per raccogliere Decine rosse e Unità blu!
+          </div>
+          <button class="btn-udl" style="background:var(--navy); color:#ffffff; padding:6px 11px; font-size:13px; shrink:0;" onclick="repeatVoice()">
+            <span>🗣️</span><span>ASCOLTA CONSEGNA</span>
+          </button>
+        </div>
+
+        <div id="canvas-wrapper" class="canvas-frame">
+          <canvas id="game-canvas"></canvas>
+
+          <!-- Overlay Pausa Insegnante LIM -->
+          <div id="pause-overlay" class="canvas-overlay hidden">
+            <div class="modal-card" style="max-width:440px;">
+              <div style="font-size:50px;">⏸️</div>
+              <h2 style="font-size:26px; font-weight:900;">GIOCO IN PAUSA</h2>
+              <p style="font-size:17px; color:#334155;">
+                Osserva l'abaco a destra con la classe: quante Decine rosse e quante Unità blu abbiamo raccolto finora?
+              </p>
+              <button class="btn-udl" style="background:var(--emerald); color:#ffffff; font-size:19px; padding:12px 24px;" onclick="togglePause()">
+                <span>▶️</span><span>RIPRENDI GIOCO</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Overlay Vittoria Sfida -->
+          <div id="victory-overlay" class="canvas-overlay hidden">
+            <div class="modal-card" style="max-width:480px;">
+              <div style="font-size:52px;">🏆 ⭐ 🏆</div>
+              <h2 id="victory-title" style="font-size:25px; font-weight:900;">SFIDA SUPERATA!</h2>
+              <p id="victory-desc" style="font-size:17px; font-weight:700; color:#334155;"></p>
+              <div id="new-trophy-banner" class="hidden" style="background:#fef08a; border:2.5px solid #a16207; border-radius:12px; padding:6px 12px; font-weight:900; color:#78350f;"></div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <button class="btn-udl" style="background:var(--emerald); color:#ffffff; font-size:18px; padding:12px 20px;" onclick="nextRound()">
+                  <span>➡️</span><span>PROSSIMO NUMERO</span>
+                </button>
+                <button id="btn-open-diploma-win" class="btn-udl hidden" style="background:var(--gold); color:var(--navy); border-color:var(--gold-dark); font-size:17px; padding:12px 18px;" onclick="openTrophiesModal()">
+                  <span>📜</span><span>APRI DIPLOMA</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pulsanti Touch Giganti per LIM (Sinistra / Raggio Trasformatore / Destra) -->
+        <div class="touch-controls">
+          <button id="btn-left" class="btn-udl btn-move">
+            <span>⬅️</span><span>SINISTRA</span>
+          </button>
+          <button id="btn-ray" class="btn-udl" style="background:#475569; color:#ffffff; border-color:#ffffff; font-size:16px; padding:10px 14px;" onclick="activateTransformerRay()" disabled>
+            <span>🪄</span><span>RAGGIO CAMBIO (10 u → 1 da)</span>
+          </button>
+          <button id="btn-right" class="btn-udl btn-move">
+            <span>DESTRA</span><span>➡️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- COLONNA DESTRA: PANNELLO ABACO / TABELLA POSIZIONALE "da | u" -->
+      <aside class="abacus-sidebar" aria-label="Pannello Abaco Posizionale">
+        <!-- Scheda Numero Bersaglio o Indovinello -->
+        <div class="mission-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; font-weight:900; color:#78350f; text-transform:uppercase;">OBIETTIVO MISSIONE</span>
+            <button class="btn-udl" style="background:var(--navy); color:#ffffff; padding:4px 9px; font-size:12px;" onclick="repeatVoice()">
+              <span>🔊</span><span>ASCOLTA</span>
+            </button>
+          </div>
+
+          <div id="mission-standard-view" class="mission-target-row">
+            <div>
+              <div style="font-size:13px; font-weight:800; color:#475569;">FORMA IL NUMERO:</div>
+              <div id="target-word" style="font-size:17px; font-weight:900; color:var(--navy);">QUATTORDICI</div>
+            </div>
+            <div id="target-digits" class="target-digits-badge">
+              <span style="color:var(--da-red);">1</span><span style="color:var(--u-blue);">4</span>
+            </div>
+          </div>
+
+          <div id="mission-riddle-view" class="riddle-box hidden">
+            🔍 Indovinello: "Ho 3 decine e 4 unità!"
+          </div>
+
+          <!-- Aiuto Visivo Barre Rosse + Cubetti Blu -->
+          <div id="visual-hint-strip" class="visual-hint-strip"></div>
+        </div>
+
+        <!-- Tabella Posizionale "da | u" Sincronizzata in Tempo Reale -->
+        <div class="pos-table">
+          <!-- Colonna DECINE (Rosso) -->
+          <div class="pos-col da">
+            <div class="pos-col-head">DECINE (da)</div>
+            <div id="sidebar-da-blocks" class="pos-blocks-area"></div>
+            <div id="sidebar-da-digit" class="pos-col-digit" style="color:var(--da-red-dark);">0</div>
+          </div>
+
+          <!-- Colonna UNITÀ (Blu) -->
+          <div class="pos-col u">
+            <div class="pos-col-head">UNITÀ (u)</div>
+            <div id="sidebar-u-blocks" class="pos-blocks-area">
+              <div id="sidebar-u-grid" class="sidebar-u-grid"></div>
+            </div>
+            <div id="sidebar-u-digit" class="pos-col-digit" style="color:var(--u-blue-dark);">0</div>
+          </div>
+        </div>
+
+        <!-- Riepilogo Valore Totale -->
+        <div class="total-strip">
+          <div>
+            <div style="font-size:11px; font-weight:800; color:#94a3b8;">VALORE NELLO ZAINO</div>
+            <div id="sidebar-words-readout" style="font-size:14px; font-weight:800; color:#e2e8f0;">0 da e 0 u = ZERO</div>
+          </div>
+          <div id="sidebar-total-num" style="font-size:34px; font-weight:900; color:var(--gold);">0</div>
+        </div>
+
+        <!-- Pulsanti Aiuto Visivo & Svuota/Azzera -->
+        <div class="sidebar-actions">
+          <button class="btn-udl" style="background:var(--gold); color:var(--navy); border-color:var(--gold-dark); font-size:14px;" onclick="triggerVisualHelp()">
+            <span>💡</span><span>AIUTO VISIVO</span>
+          </button>
+          <button class="btn-udl" style="background:#e2e8f0; color:var(--navy); border-color:#64748b; font-size:14px;" onclick="resetRound()">
+            <span>🔄</span><span>SVUOTA / AZZERA</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ===================================================================
+       SCHERMATA INIZIALE DI SCELTA (MODALITÀ, MONDO, PERSONAGGIO)
+       =================================================================== -->
+  <div id="start-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="font-size:44px;">🎯 🟥 🟦</div>
+      <h1 style="font-size:26px; font-weight:900; color:var(--navy);">IL CACCIATORE DI DECINE E UNITÀ</h1>
+      <p style="font-size:16px; color:#334155;">
+        Scegli la tua <strong>Modalità</strong>, il <strong>Mondo</strong> e il tuo <strong>Eroe</strong> per iniziare!
+      </p>
+
+      <!-- Scelta Modalità -->
+      <div style="width:100%; text-align:left; font-weight:900; font-size:14px; color:#475569;">1. SCEGLI LA MODALITÀ:</div>
+      <div class="setup-grid">
+        <div id="setup-m-1" class="choice-card selected" onclick="selectSetupMode(1)">
+          <span style="font-size:26px;">🎯</span>
+          <span>Caccia al Numero</span>
+          <span style="font-size:11px; color:#475569;">Decine + Unità</span>
+        </div>
+        <div id="setup-m-2" class="choice-card" onclick="selectSetupMode(2)">
+          <span style="font-size:26px;">⚡</span>
+          <span>Sfida del Cambio</span>
+          <span style="font-size:11px; color:#475569;">10 u → 1 da</span>
+        </div>
+        <div id="setup-m-3" class="choice-card" onclick="selectSetupMode(3)">
+          <span style="font-size:26px;">🔍</span>
+          <span>Numero Misterioso</span>
+          <span style="font-size:11px; color:#475569;">Indovinelli</span>
+        </div>
+      </div>
+
+      <!-- Scelta Mondo -->
+      <div style="width:100%; text-align:left; font-weight:900; font-size:14px; color:#475569;">2. SCEGLI IL MONDO:</div>
+      <div class="setup-grid">
+        <div id="setup-w-egypt" class="choice-card selected" onclick="selectSetupWorld('egypt')">
+          <span style="font-size:26px;">🏜️</span>
+          <span>Valle delle Piramidi</span>
+        </div>
+        <div id="setup-w-space" class="choice-card" onclick="selectSetupWorld('space')">
+          <span style="font-size:26px;">🚀</span>
+          <span>Fabbrica delle Stelle</span>
+        </div>
+        <div id="setup-w-pirate" class="choice-card" onclick="selectSetupWorld('pirate')">
+          <span style="font-size:26px;">🏴‍☠️</span>
+          <span>Isola dei Pirati</span>
+        </div>
+      </div>
+
+      <!-- Scelta Personaggio -->
+      <div style="width:100%; text-align:left; font-weight:900; font-size:14px; color:#475569;">3. SCEGLI IL PERSONAGGIO:</div>
+      <div class="setup-grid">
+        <div id="setup-h-roby" class="choice-card selected" onclick="selectSetupHero('roby')">
+          <span style="font-size:26px;">🤖</span>
+          <span>Roby il Robottino</span>
+        </div>
+        <div id="setup-h-tom" class="choice-card" onclick="selectSetupHero('tom')">
+          <span style="font-size:26px;">🧭</span>
+          <span>Esploratore Tom</span>
+        </div>
+        <div id="setup-h-fata" class="choice-card" onclick="selectSetupHero('fata')">
+          <span style="font-size:26px;">🧚🏽‍♀️</span>
+          <span>Fata Numerina</span>
+        </div>
+      </div>
+
+      <button class="btn-udl" style="background:var(--emerald); color:#ffffff; border-color:#064e3b; font-size:21px; padding:14px 32px; margin-top:4px;" onclick="startGameFromSetup()">
+        <span>▶️</span><span>INIZIA L'AVVENTURA!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODALE QUADERNO DEI TROFEI E DIPLOMA NOMINATIVO STAMPABILE
+       =================================================================== -->
+  <div id="trophies-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+        <h2 style="font-size:22px; font-weight:900;">🏆 QUADERNO DEI CAMPIONI &amp; DIPLOMA</h2>
+        <button class="btn-udl no-print" style="background:#e2e8f0; color:var(--navy); padding:6px 12px;" onclick="closeTrophiesModal()">✖️</button>
+      </div>
+
+      <!-- 6 Adesivi / Trofei -->
+      <div id="trophies-grid" class="trophies-grid"></div>
+
+      <!-- Diploma Stampabile -->
+      <div id="diploma-print-box" class="diploma-frame">
+        <div style="font-size:38px;">👑 ⭐ 👑</div>
+        <h3 style="font-size:22px; font-weight:900; color:var(--navy);">DIPLOMA UFFICIALE DELLE DECINE E DELLE UNITÀ</h3>
+        <p style="font-size:15px; font-weight:700; color:#334155;">Si certifica che il Campione / la Campionessa:</p>
+        <input id="diploma-student-name" class="diploma-input" type="text" maxlength="22" placeholder="SCRIVI NOME ALUNNO / CLASSE" />
+        <p style="font-size:16px; font-weight:800; color:#065f46;">
+          ⭐ Ha conquistato <span id="diploma-stars-val">0</span> Stelle d'Oro padroneggiando Decine rosse e Unità blu! ⭐
+        </p>
+      </div>
+
+      <div class="no-print" style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn-udl" style="background:#e2e8f0; color:var(--navy); border-color:#64748b;" onclick="closeTrophiesModal()">
+          <span>🎮</span><span>TORNA AL GIOCO</span>
+        </button>
+        <button class="btn-udl" style="background:var(--emerald); color:#ffffff; border-color:#064e3b; font-size:17px;" onclick="window.print()">
+          <span>🖨️</span><span>STAMPA DIPLOMA</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MOTORE JAVASCRIPT AUTO-CONTENUTO (CANVAS, FISICA, AUDIO & SINTESI VOCALE)
+       =================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. CONVERSIONE NUMERI IN PAROLE ITALIANE & STATO GLOBALE
+    // -----------------------------------------------------------------------
+    function numberToItalian(n) {
+      const units = ["ZERO", "UNO", "DUE", "TRE", "QUATTRO", "CINQUE", "SEI", "SETTE", "OTTO", "NOVE"];
+      const teens = ["DIECI", "UNDICI", "DODICI", "TREDICI", "QUATTORDICI", "QUINDICI", "SEDICI", "DICIASSETTE", "DICIOTTO", "DICIANNOVE"];
+      const tens = ["", "", "VENTI", "TRENTA", "QUARANTA", "CINQUANTA", "SESSANTA", "SETTANTA", "OTTANTA", "NOVANTA"];
+      if (n < 10) return units[n];
+      if (n < 20) return teens[n - 10];
+      const d = Math.floor(n / 10);
+      const u = n % 10;
+      let prefix = tens[d];
+      if (u === 1 || u === 8) prefix = prefix.slice(0, -1);
+      return u === 0 ? prefix : prefix + units[u];
+    }
+
+    // Stato Configurazione
+    let gameMode = 1;        // 1: Caccia, 2: Sfida del Cambio (solo unità), 3: Numero Misterioso
+    let currentWorld = 'egypt'; // 'egypt' | 'space' | 'pirate'
+    let heroType = 'roby';   // 'roby' | 'tom' | 'fata'
+    let difficulty = 1;      // 1: 1-20, 2: 10-50, 3: 20-99
+    let audioEnabled = true;
+    let isPaused = false;
+    let gameStarted = false;
+
+    // Progressione & Trofei
+    let starsEarned = 0;
+    let completedCount = 0;
+    let mergesPerformed = 0;
+    const trophiesCatalog = [
+      { id: 'first', icon: '🌟', title: 'Primo Passo', desc: 'Completa il tuo 1° numero', unlocked: false },
+      { id: 'changer', icon: '⚡', title: 'Re del Cambio', desc: 'Trasforma 10 unità in 1 decina', unlocked: false },
+      { id: 'detective', icon: '🔍', title: 'Occhio di Falco', desc: 'Risolvi un Numero Misterioso', unlocked: false },
+      { id: 'arch50', icon: '🏛️', title: 'Architetto del 50', desc: 'Completa un numero ≥ 30', unlocked: false },
+      { id: 'exp99', icon: '🚀', title: 'Esploratore del 99', desc: 'Completa un numero ≥ 60', unlocked: false },
+      { id: 'master', icon: '👑', title: 'Maestro delle Decine', desc: 'Conquista 5 Stelle d\'Oro', unlocked: false }
+    ];
+
+    // Stato Sfida Corrente
+    let targetNumber = 14;
+    let currentRiddleText = "";
+    let hintShown = true;
+    let bagDa = 0;
+    let bagU = 0;
+    let roundCompleted = false;
+    let currentSpeechText = "";
+
+    // Canvas & Giocatore
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('canvas-wrapper');
+
+    const player = {
+      x: 320,
+      y: 300,
+      speed: 7.4,
+      vx: 0,
+      bounceTimer: 0,
+      happyTimer: 0,
+      wandSparkTimer: 0
+    };
+
+    const keys = { left: false, right: false };
+    let isDragging = false;
+
+    let fallingItems = [];
+    let particles = [];
+    let confetti = [];
+    let floatingTexts = [];
+    let bgStars = [];
+    let spawnTimer = 0;
+    let worldClock = 0;
+    let lastTime = 0;
+    let audioCtx = null;
+
+    // -----------------------------------------------------------------------
+    // 2. AUDIO PROCEDURALE (WEB AUDIO API) & SINTESI VOCALE ITALIANA
+    // -----------------------------------------------------------------------
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playFx(type) {
+      if (!audioEnabled) return;
+      try {
+        const ac = getAudioCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        if (type === 'unit') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.13);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.16);
+        } else if (type === 'ten') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(261.63, now);
+          osc.frequency.exponentialRampToValueAtTime(523.25, now + 0.22);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'fanfare') {
+          [440, 554.37, 659.25, 880].forEach((f, i) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + i * 0.06);
+            gain.gain.setValueAtTime(0.26, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.06 + 0.35);
+            osc.connect(gain); gain.connect(ac.destination);
+            osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.37);
+          });
+        } else if (type === 'boing') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(195, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
+          osc.frequency.exponentialRampToValueAtTime(155, now + 0.24);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.27);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + i * 0.09);
+            gain.gain.setValueAtTime(0.28, now + i * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.09 + 0.42);
+            osc.connect(gain); gain.connect(ac.destination);
+            osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.44);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function speak(text, aloud = true) {
+      currentSpeechText = text;
+      document.getElementById('voice-feedback-text').textContent = text;
+      if (!aloud || !audioEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = text.replace(/[^\p{L}\p{N}\s.,!?':-]/gu, '');
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = 'it-IT';
+        utter.rate = 0.94;
+        utter.pitch = heroType === 'fata' ? 1.24 : (heroType === 'roby' ? 1.12 : 0.98);
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function repeatVoice() {
+      speak(currentSpeechText, true);
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const btn = document.getElementById('btn-audio');
+      const icon = document.getElementById('audio-icon');
+      const lbl = document.getElementById('audio-label');
+      if (audioEnabled) {
+        btn.style.background = '#10b981';
+        icon.textContent = '🔊';
+        lbl.textContent = 'ON';
+        playFx('unit');
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        btn.style.background = '#64748b';
+        icon.textContent = '🔇';
+        lbl.textContent = 'OFF';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. SETUP INIZIALE E SELETTORI (MODALITÀ, MONDO, PERSONAGGIO, LIVELLO)
+    // -----------------------------------------------------------------------
+    function selectSetupMode(m) {
+      gameMode = m;
+      [1, 2, 3].forEach(i => document.getElementById(`setup-m-${i}`).classList.toggle('selected', i === m));
+    }
+
+    function selectSetupWorld(w) {
+      currentWorld = w;
+      ['egypt', 'space', 'pirate'].forEach(id => document.getElementById(`setup-w-${id}`).classList.toggle('selected', id === w));
+    }
+
+    function selectSetupHero(h) {
+      heroType = h;
+      ['roby', 'tom', 'fata'].forEach(id => document.getElementById(`setup-h-${id}`).classList.toggle('selected', id === h));
+    }
+
+    function startGameFromSetup() {
+      document.getElementById('start-modal').classList.add('hidden');
+      gameStarted = true;
+      syncTopBarBadges();
+      setGameMode(gameMode);
+    }
+
+    function syncTopBarBadges() {
+      const heroMap = {
+        roby: { icon: '🤖', name: 'ROBY' },
+        tom: { icon: '🧭', name: 'TOM' },
+        fata: { icon: '🧚🏽‍♀️', name: 'FATA' }
+      };
+      const worldMap = {
+        egypt: { icon: '🏜️', name: 'PIRAMIDI' },
+        space: { icon: '🚀', name: 'SPAZIO' },
+        pirate: { icon: '🏴‍☠️', name: 'PIRATI' }
+      };
+      document.getElementById('hud-hero-icon').textContent = heroMap[heroType].icon;
+      document.getElementById('hud-hero-name').textContent = heroMap[heroType].name;
+      document.getElementById('hud-world-icon').textContent = worldMap[currentWorld].icon;
+      document.getElementById('hud-world-name').textContent = worldMap[currentWorld].name;
+
+      [1, 2, 3].forEach(m => {
+        document.getElementById(`mode-btn-${m}`).classList.toggle('active', m === gameMode);
+      });
+      [1, 2, 3].forEach(d => {
+        document.getElementById(`diff-${d}`).classList.toggle('active', d === difficulty);
+      });
+    }
+
+    function cycleHero() {
+      const order = ['roby', 'tom', 'fata'];
+      heroType = order[(order.indexOf(heroType) + 1) % order.length];
+      syncTopBarBadges();
+      playFx('unit');
+      const names = { roby: 'Roby il Robottino', tom: 'Esploratore Tom', fata: 'Fata Numerina' };
+      speak(`Eccomi! Sono ${names[heroType]}, pronto a giocare!`, true);
+    }
+
+    function cycleWorld() {
+      const order = ['egypt', 'space', 'pirate'];
+      currentWorld = order[(order.indexOf(currentWorld) + 1) % order.length];
+      syncTopBarBadges();
+      playFx('unit');
+      const names = {
+        egypt: 'La Valle delle Piramidi',
+        space: 'La Fabbrica delle Stelle',
+        pirate: "L'Isola dei Pirati Matematici"
+      };
+      speak(`Benvenuti in ${names[currentWorld]}!`, true);
+    }
+
+    function setDifficulty(lvl) {
+      difficulty = lvl;
+      syncTopBarBadges();
+      playFx('unit');
+      nextRound();
+    }
+
+    function setGameMode(m) {
+      gameMode = m;
+      syncTopBarBadges();
+      playFx('unit');
+      nextRound();
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      document.getElementById('pause-overlay').classList.toggle('hidden', !isPaused);
+      document.getElementById('pause-icon').textContent = isPaused ? '▶️' : '⏸️';
+      document.getElementById('pause-text').textContent = isPaused ? 'RIPRENDI' : 'PAUSA';
+      if (isPaused) {
+        speak("Gioco in pausa! Guardiamo l'abaco insieme.", true);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. GENERAZIONE SFIDE, INDOVINELLI E AGGIORNAMENTO ABACO SINCRONIZZATO
+    // -----------------------------------------------------------------------
+    function nextRound() {
+      document.getElementById('victory-overlay').classList.add('hidden');
+      document.getElementById('new-trophy-banner').classList.add('hidden');
+      roundCompleted = false;
+      isPaused = false;
+      document.getElementById('pause-overlay').classList.add('hidden');
+      bagDa = 0;
+      bagU = 0;
+      fallingItems = [];
+      confetti = [];
+
+      // Intervallo numerico per livello di difficoltà
+      let minVal = 11, maxVal = 20;
+      if (difficulty === 2) { minVal = 12; maxVal = 50; }
+      if (difficulty === 3) { minVal = 21; maxVal = 99; }
+      // Nella Sfida del Cambio (Modalità 2) manteniamo numeri fino a 35 per non stancare
+      if (gameMode === 2 && maxVal > 35) maxVal = 35;
+
+      let candidate = targetNumber;
+      while (candidate === targetNumber) {
+        candidate = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+      }
+      targetNumber = candidate;
+
+      const da = Math.floor(targetNumber / 10);
+      const u = targetNumber % 10;
+
+      // In Modalità 3 genera un indovinello didattico vario
+      if (gameMode === 3) {
+        hintShown = false;
+        const riddles = [
+          `Ho ${da} decine rosse e ${u} unità blu. Chi sono?`,
+          `Attento all'ordine: ho ${u} unità blu e ${da} decine rosse!`,
+          `Vengo subito dopo il numero ${targetNumber - 1}!`,
+          `Vengo subito prima del numero ${targetNumber + 1}!`
+        ];
+        currentRiddleText = riddles[Math.floor(Math.random() * riddles.length)];
+        speak(`Numero Misterioso! ${currentRiddleText}`, true);
+      } else {
+        hintShown = (difficulty === 1);
+        if (gameMode === 2) {
+          speak(`Sfida del Cambio! Raccogli unità blu e usa il Raggio Cambio ogni 10 unità per formare ${targetNumber}, ${numberToItalian(targetNumber)}!`, true);
+        } else {
+          speak(`Caccia al Numero! Raccogli ${targetNumber}, ${numberToItalian(targetNumber)}: ${da} decine rosse e ${u} unità blu!`, true);
+        }
+      }
+
+      updateAllPanels();
+    }
+
+    function resetRound() {
+      bagDa = 0;
+      bagU = 0;
+      fallingItems = [];
+      roundCompleted = false;
+      document.getElementById('victory-overlay').classList.add('hidden');
+      updateAllPanels();
+      playFx('boing');
+      speak("Zaino svuotato! Riproviamo con calma.", true);
+    }
+
+    function triggerVisualHelp() {
+      hintShown = true;
+      updateAllPanels();
+      playFx('unit');
+      const targetDa = Math.floor(targetNumber / 10);
+      const targetU = targetNumber % 10;
+      const missing = targetNumber - (bagDa * 10 + bagU);
+      speak(`Aiuto visivo: il numero ${targetNumber} è formato da ${targetDa} decine rosse e ${targetU} unità blu. Ti mancano ancora ${missing}!`, true);
+    }
+
+    function updateAllPanels() {
+      const targetDa = Math.floor(targetNumber / 10);
+      const targetU = targetNumber % 10;
+
+      // Vista Obiettivo Standard vs Indovinello
+      const stdView = document.getElementById('mission-standard-view');
+      const ridView = document.getElementById('mission-riddle-view');
+      if (gameMode === 3 && !hintShown) {
+        stdView.classList.add('hidden');
+        ridView.classList.remove('hidden');
+        ridView.textContent = `🔍 ${currentRiddleText}`;
+      } else {
+        ridView.classList.add('hidden');
+        stdView.classList.remove('hidden');
+        document.getElementById('target-digits').innerHTML =
+          `<span style="color:var(--da-red);">${targetDa}</span><span style="color:var(--u-blue);">${targetU}</span>`;
+        document.getElementById('target-word').textContent = numberToItalian(targetNumber);
+      }
+
+      // Striscia Aiuto Visivo (Barre rosse e cubetti blu del bersaglio)
+      const hintStrip = document.getElementById('visual-hint-strip');
+      if (hintShown) {
+        hintStrip.innerHTML = '';
+        for (let i = 0; i < targetDa; i++) {
+          const rod = document.createElement('div');
+          rod.className = 'mini-rod';
+          hintStrip.appendChild(rod);
+        }
+        if (targetU > 0) {
+          const uWrap = document.createElement('div');
+          uWrap.className = 'mini-u-wrap';
+          for (let j = 0; j < targetU; j++) {
+            const dot = document.createElement('div');
+            dot.className = 'mini-u-dot';
+            uWrap.appendChild(dot);
+          }
+          hintStrip.appendChild(uWrap);
+        }
+      } else {
+        hintStrip.innerHTML = `<span style="font-size:13px; font-weight:800; color:#64748b;">Premi "Aiuto Visivo" per vedere barre e cubetti</span>`;
+      }
+
+      // Aggiorna Abaco / Tabella Posizionale "da | u" a destra
+      const daBox = document.getElementById('sidebar-da-blocks');
+      daBox.innerHTML = '';
+      for (let i = 0; i < bagDa; i++) {
+        const rod = document.createElement('div');
+        rod.className = 'sidebar-rod';
+        for (let c = 0; c < 10; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'sidebar-rod-cell';
+          rod.appendChild(cell);
+        }
+        daBox.appendChild(rod);
+      }
+
+      const uGrid = document.getElementById('sidebar-u-grid');
+      uGrid.innerHTML = '';
+      for (let j = 0; j < bagU; j++) {
+        const cube = document.createElement('div');
+        cube.className = 'sidebar-cube';
+        cube.textContent = '1';
+        uGrid.appendChild(cube);
+      }
+
+      document.getElementById('sidebar-da-digit').textContent = bagDa;
+      document.getElementById('sidebar-u-digit').textContent = bagU;
+
+      const total = bagDa * 10 + bagU;
+      document.getElementById('sidebar-total-num').textContent = total;
+      document.getElementById('sidebar-words-readout').textContent =
+        `${bagDa} da e ${bagU} u = ${numberToItalian(total)}`;
+
+      // Pulsante Raggio Cambio (attivo quando bagU >= 10)
+      const rayBtn = document.getElementById('btn-ray');
+      if (bagU >= 10) {
+        rayBtn.disabled = false;
+        rayBtn.classList.add('btn-ray-ready');
+      } else {
+        rayBtn.disabled = true;
+        rayBtn.classList.remove('btn-ray-ready');
+      }
+
+      document.getElementById('stars-count').textContent = starsEarned;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. RACCOLTA OGGETTI, RAGGIO CAMBIO (10 u -> 1 da) E TROFEI
+    // -----------------------------------------------------------------------
+    function activateTransformerRay() {
+      if (bagU < 10) return;
+      bagU -= 10;
+      bagDa += 1;
+      mergesPerformed += 1;
+      player.wandSparkTimer = 0.7;
+      playFx('fanfare');
+      spawnParticles(player.x, player.y - 30, '#facc15', 34);
+      spawnParticles(player.x, player.y - 30, '#e53935', 24);
+      addFloatingText(player.x, player.y - 75, '⚡ 10 u → 1 da! ⚡', '#b91c1c');
+      unlockTrophy('changer');
+      updateAllPanels();
+      speak("Raggio Cambio attivato! 10 unità blu sono diventate 1 Decina rossa!", true);
+
+      if (bagDa * 10 + bagU === targetNumber) {
+        completeRound();
+      }
+    }
+
+    function handleCatch(item) {
+      if (item.type === 'prank') {
+        player.bounceTimer = 0.45;
+        playFx('boing');
+        spawnParticles(player.x, player.y - 20, '#facc15', 14);
+        addFloatingText(player.x, player.y - 55, 'BOING! 😄', '#f59e0b');
+        speak("Ops! Una nuvoletta birichina ti ha fatto rimbalzare! Continua così!", false);
+        return;
+      }
+
+      if (item.type === 'bonus') {
+        // Scarabeo d'oro / Stella bonus: regala subito 1 stella extra senza alterare il calcolo!
+        starsEarned += 1;
+        playFx('fanfare');
+        spawnParticles(item.x, item.y, '#facc15', 22);
+        addFloatingText(item.x, item.y - 25, '+1 STELLA BONUS! ⭐', '#ca8a04');
+        updateAllPanels();
+        speak("Wow! Hai preso il bonus d'oro e guadagnato una stella extra!", false);
+        return;
+      }
+
+      const addVal = item.type === 'ten' ? 10 : (item.type === 'five' ? 5 : 1);
+      const currentTotal = bagDa * 10 + bagU;
+
+      // Controllo Gentile se supera il bersaglio
+      if (currentTotal + addVal > targetNumber) {
+        player.bounceTimer = 0.4;
+        playFx('boing');
+        const diff = targetNumber - currentTotal;
+        addFloatingText(player.x, player.y - 55, 'TROPPO! ↩️', '#e53935');
+        item.vy = -4.8;
+        item.vx = (Math.random() - 0.5) * 4;
+        item.returned = true;
+        fallingItems.push(item);
+        speak(`Ops, troppo! Ci mancano ancora ${diff} per arrivare a ${targetNumber}!`, true);
+        return;
+      }
+
+      // Raccolta valida
+      player.happyTimer = 0.35;
+      if (item.type === 'ten') {
+        bagDa += 1;
+        playFx('ten');
+        spawnParticles(item.x, item.y, '#e53935', 18);
+        addFloatingText(item.x, item.y - 20, '+10 da!', '#e53935');
+      } else if (item.type === 'five') {
+        bagU += 5;
+        playFx('unit');
+        spawnParticles(item.x, item.y, '#1e88e5', 18);
+        addFloatingText(item.x, item.y - 20, '+5 u!', '#1e88e5');
+      } else {
+        bagU += 1;
+        playFx('unit');
+        spawnParticles(item.x, item.y, '#1e88e5', 14);
+        addFloatingText(item.x, item.y - 20, '+1 u!', '#1e88e5');
+      }
+
+      // In Modalità 1 e 3 il cambio 10 u -> 1 da è automatico; in Modalità 2 si può premere il Raggio Cambio (o avviene se si raggiunge il bersaglio)
+      if (bagU >= 10) {
+        if (gameMode !== 2) {
+          bagU -= 10;
+          bagDa += 1;
+          mergesPerformed += 1;
+          player.wandSparkTimer = 0.7;
+          playFx('fanfare');
+          spawnParticles(player.x, player.y - 30, '#facc15', 30);
+          addFloatingText(player.x, player.y - 75, '✨ 10 u → 1 da! ✨', '#b91c1c');
+          unlockTrophy('changer');
+          speak("Magia! 10 unità blu si sono unite in 1 Decina rossa!", true);
+        } else {
+          speak("Hai 10 unità blu! Premi il pulsante rosso RAGGIO CAMBIO per unirle in 1 Decina!", true);
+        }
+      }
+
+      updateAllPanels();
+
+      // Verifica completamento (in Modalità 2 richiede anche che le decine siano state raggruppate)
+      const newTotal = bagDa * 10 + bagU;
+      if (newTotal === targetNumber) {
+        if (gameMode === 2 && bagU >= 10) {
+          // Aspetta che il giocatore prema il Raggio Cambio
+          return;
+        }
+        completeRound();
+      }
+    }
+
+    function completeRound() {
+      roundCompleted = true;
+      starsEarned += 1;
+      completedCount += 1;
+      playFx('win');
+      spawnConfetti();
+
+      // Sblocco Trofei
+      const newlyUnlocked = [];
+      if (unlockTrophy('first')) newlyUnlocked.push('Primo Passo');
+      if (gameMode === 3 && unlockTrophy('detective')) newlyUnlocked.push('Occhio di Falco');
+      if (targetNumber >= 30 && unlockTrophy('arch50')) newlyUnlocked.push('Architetto del 50');
+      if (targetNumber >= 60 && unlockTrophy('exp99')) newlyUnlocked.push('Esploratore del 99');
+      if (starsEarned >= 5 && unlockTrophy('master')) newlyUnlocked.push('Maestro delle Decine');
+
+      updateAllPanels();
+
+      const da = Math.floor(targetNumber / 10);
+      const u = targetNumber % 10;
+      const summary = `Hai formato ${targetNumber} (${numberToItalian(targetNumber)}) con ${da} Decine rosse e ${u} Unità blu!`;
+      document.getElementById('victory-title').textContent = `BRAVISSIMO! HAI FORMATO ${targetNumber}!`;
+      document.getElementById('victory-desc').textContent = summary;
+
+      const trophyBanner = document.getElementById('new-trophy-banner');
+      if (newlyUnlocked.length > 0) {
+        trophyBanner.textContent = `🏅 Nuovo Trofeo Sbloccato: ${newlyUnlocked.join(', ')}!`;
+        trophyBanner.classList.remove('hidden');
+      } else {
+        trophyBanner.classList.add('hidden');
+      }
+
+      document.getElementById('btn-open-diploma-win').classList.toggle('hidden', completedCount < 5);
+      document.getElementById('victory-overlay').classList.remove('hidden');
+
+      speak(`Evviva! ${summary} Hai vinto una Stella d'Oro!`, true);
+    }
+
+    function unlockTrophy(id) {
+      const t = trophiesCatalog.find(item => item.id === id);
+      if (t && !t.unlocked) {
+        t.unlocked = true;
+        return true;
+      }
+      return false;
+    }
+
+    function openTrophiesModal() {
+      isPaused = true;
+      const grid = document.getElementById('trophies-grid');
+      grid.innerHTML = '';
+      trophiesCatalog.forEach(t => {
+        const div = document.createElement('div');
+        div.className = `trophy-item ${t.unlocked ? 'unlocked' : ''}`;
+        div.innerHTML = `
+          <span style="font-size:28px;">${t.unlocked ? t.icon : '🔒'}</span>
+          <span style="font-weight:900; font-size:14px;">${t.title}</span>
+          <span style="font-size:11px; color:#475569;">${t.desc}</span>
+        `;
+        grid.appendChild(div);
+      });
+      document.getElementById('diploma-stars-val').textContent = starsEarned;
+      document.getElementById('trophies-modal').classList.remove('hidden');
+    }
+
+    function closeTrophiesModal() {
+      document.getElementById('trophies-modal').classList.add('hidden');
+      if (!roundCompleted && document.getElementById('pause-overlay').classList.contains('hidden')) {
+        isPaused = false;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. EFFETTI VISIVI E FISICA DEGLI OGGETTI
+    // -----------------------------------------------------------------------
+    function spawnParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 4.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.5,
+          r: 4 + Math.random() * 4,
+          color,
+          life: 1.0
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 1.1 });
+    }
+
+    function spawnConfetti() {
+      const colors = ['#e53935', '#1e88e5', '#facc15', '#10b981', '#a855f7'];
+      for (let i = 0; i < 65; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          vx: (Math.random() - 0.5) * 3,
+          vy: 2 + Math.random() * 3.5,
+          size: 8 + Math.random() * 6,
+          color: colors[i % colors.length],
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.15
+        });
+      }
+    }
+
+    function spawnFallingObject() {
+      if (roundCompleted || isPaused || !gameStarted) return;
+      const currentTotal = bagDa * 10 + bagU;
+      const remaining = targetNumber - currentTotal;
+      const roll = Math.random();
+      let type = 'unit';
+
+      if (gameMode === 2) {
+        // Modalità 2 (Sfida del Cambio): solo unità da 1 e pacchetti blu da 5!
+        if (roll < 0.12) type = 'prank';
+        else if (remaining >= 5 && roll < 0.42) type = 'five';
+        else type = 'unit';
+      } else {
+        // Modalità 1 e 3: Decine rosse (10 da), Unità blu (1 u), Bonus oro e Nuvoletta
+        if (roll < 0.14) type = 'prank';
+        else if (roll < 0.21) type = 'bonus';
+        else if (remaining >= 10 && roll < 0.58) type = 'ten';
+        else if (roll < 0.72) type = 'ten';
+        else type = 'unit';
+      }
+
+      const margin = 52;
+      const x = margin + Math.random() * Math.max(100, canvas.width - margin * 2);
+      const baseSpeed = difficulty === 1 ? 1.55 : (difficulty === 2 ? 2.1 : 2.65);
+
+      fallingItems.push({
+        type,
+        x,
+        y: -45,
+        vy: baseSpeed + Math.random() * 0.5,
+        vx: (Math.random() - 0.5) * 0.75,
+        phase: Math.random() * Math.PI * 2,
+        returned: false
+      });
+    }
+
+    function resizeCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      player.y = canvas.height - 62;
+      player.x = Math.max(48, Math.min(canvas.width - 48, player.x));
+
+      bgStars = [];
+      for (let i = 0; i < 45; i++) {
+        bgStars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * (canvas.height * 0.75),
+          r: 1 + Math.random() * 2.2,
+          twinkle: Math.random() * Math.PI * 2
+        });
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function updatePhysics(dt) {
+      if (isPaused || !gameStarted) return;
+      worldClock += dt;
+
+      let dir = 0;
+      if (keys.left) dir -= 1;
+      if (keys.right) dir += 1;
+      if (dir !== 0) {
+        player.vx = dir * player.speed;
+        player.x += player.vx;
+      } else {
+        player.vx *= 0.8;
+      }
+
+      player.x = Math.max(48, Math.min(canvas.width - 48, player.x));
+      if (player.bounceTimer > 0) player.bounceTimer = Math.max(0, player.bounceTimer - dt);
+      if (player.happyTimer > 0) player.happyTimer = Math.max(0, player.happyTimer - dt);
+      if (player.wandSparkTimer > 0) player.wandSparkTimer = Math.max(0, player.wandSparkTimer - dt);
+
+      spawnTimer += dt;
+      const interval = gameMode === 2 ? 0.95 : (difficulty === 1 ? 1.45 : (difficulty === 2 ? 1.15 : 0.95));
+      if (spawnTimer >= interval && !roundCompleted) {
+        spawnTimer = 0;
+        spawnFallingObject();
+      }
+
+      for (let i = fallingItems.length - 1; i >= 0; i--) {
+        const it = fallingItems[i];
+        it.phase += 0.05;
+        it.x += it.vx + Math.sin(it.phase) * 0.5;
+        it.x = Math.max(36, Math.min(canvas.width - 36, it.x));
+
+        if (it.returned) {
+          it.vy += 0.22;
+          it.y += it.vy;
+          if (it.y > canvas.height + 60) fallingItems.splice(i, 1);
+          continue;
+        }
+
+        it.y += it.vy;
+        const dx = Math.abs(it.x - player.x);
+        const dy = Math.abs(it.y - (player.y - 12));
+        if (!roundCompleted && dx < 52 && dy < 48) {
+          fallingItems.splice(i, 1);
+          handleCatch(it);
+          continue;
+        }
+
+        if (it.y > canvas.height + 60) fallingItems.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= 0.03;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 1.2;
+        ft.life -= 0.02;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.angle += c.spin;
+        if (c.y > canvas.height + 20) confetti.splice(i, 1);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. DISEGNO DEGLI AMBIENTI ANIMATI, DEGLI OGGETTI E DEI 3 EROI
+    // -----------------------------------------------------------------------
+    function drawWorldBackground() {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      if (currentWorld === 'egypt') {
+        // MONDO 1: LA VALLE DELLE PIRAMIDI (ANTICO EGITTO)
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#0284c7');
+        grad.addColorStop(0.65, '#bae6fd');
+        grad.addColorStop(1, '#fde68a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Sole egizio dorato
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(w - 80, 62, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Piramidi dorate sullo sfondo
+        drawPyramid(w * 0.25, h - 24, 190, 145, '#eab308', '#ca8a04');
+        drawPyramid(w * 0.68, h - 24, 150, 115, '#f59e0b', '#b45309');
+
+        // Palma che ondeggia a sinistra
+        drawSwayingPalm(58, h - 24, Math.sin(worldClock * 2) * 0.08);
+
+        // Sabbia dorata in basso
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(0, h - 24, w, 24);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(0, h - 24, w, 4);
+
+      } else if (currentWorld === 'space') {
+        // MONDO 2: LA FABBRICA DELLE STELLE (SPAZIO)
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#090d16');
+        grad.addColorStop(0.6, '#1e1b4b');
+        grad.addColorStop(1, '#312e81');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Stelle scintillanti
+        for (const s of bgStars) {
+          const alpha = 0.4 + 0.6 * Math.abs(Math.sin(worldClock * 2 + s.twinkle));
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pianeta con anelli rotanti
+        ctx.save();
+        ctx.translate(w - 110, 78);
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 48, 11, Math.sin(worldClock * 0.6) * 0.25 - 0.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Piattaforma spaziale metallica
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(0, h - 24, w, 24);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(0, h - 24, w, 4);
+
+      } else {
+        // MONDO 3: L'ISOLA DEI PIRATI MATEMATICI
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.68, '#bae6fd');
+        grad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Nuvole morbide
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        drawCloud(110 + Math.sin(worldClock * 0.4) * 15, 55, 0.85);
+        drawCloud(w * 0.62, 46, 0.75);
+
+        // Mare con onde animate all'orizzonte
+        ctx.fillStyle = '#0369a1';
+        ctx.fillRect(0, h - 54, w, 30);
+        ctx.fillStyle = '#38bdf8';
+        for (let wx = 0; wx < w; wx += 48) {
+          const wy = h - 52 + Math.sin(worldClock * 3 + wx * 0.05) * 3;
+          ctx.beginPath();
+          ctx.arc(wx + 24, wy, 14, Math.PI, 0);
+          ctx.fill();
+        }
+
+        // Ponte di legno della nave / spiaggia pirata
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(0, h - 24, w, 24);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(0, h - 24, w, 4);
+      }
+    }
+
+    function drawPyramid(cx, baseY, baseW, height, lightCol, darkCol) {
+      ctx.fillStyle = lightCol;
+      ctx.beginPath();
+      ctx.moveTo(cx, baseY - height);
+      ctx.lineTo(cx - baseW / 2, baseY);
+      ctx.lineTo(cx + baseW * 0.1, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = darkCol;
+      ctx.beginPath();
+      ctx.moveTo(cx, baseY - height);
+      ctx.lineTo(cx + baseW * 0.1, baseY);
+      ctx.lineTo(cx + baseW / 2, baseY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawSwayingPalm(x, baseY, angle) {
+      ctx.save();
+      ctx.translate(x, baseY);
+      ctx.rotate(angle);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(-5, -95, 10, 95);
+      ctx.fillStyle = '#15803d';
+      for (let i = -2; i <= 2; i++) {
+        ctx.save();
+        ctx.translate(0, -95);
+        ctx.rotate(i * 0.48);
+        ctx.beginPath();
+        ctx.ellipse(22, 0, 24, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawCloud(x, y, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.arc(20, -6, 26, 0, Math.PI * 2);
+      ctx.arc(42, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFallingItem(it) {
+      ctx.save();
+      ctx.translate(it.x, it.y);
+
+      if (it.type === 'ten') {
+        // BARRA ROSSA DA 10 (DECINA)
+        const bw = 34, bh = 78;
+        ctx.fillStyle = '#e53935';
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 3;
+        roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 8, true, true);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1.5;
+        for (let s = 1; s < 10; s++) {
+          const sy = -bh / 2 + (bh / 10) * s;
+          ctx.beginPath();
+          ctx.moveTo(-bw / 2 + 2, sy);
+          ctx.lineTo(bw / 2 - 2, sy);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, -26, -13, 52, 26, 7, true, false);
+        ctx.fillStyle = '#991b1b';
+        ctx.font = '900 13px Verdana, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('10 da', 0, 1);
+
+      } else if (it.type === 'five') {
+        // PACCHETTO BLU DA 5 UNITÀ (Modalità Sfida del Cambio)
+        const w = 52, h = 44;
+        ctx.fillStyle = '#1e88e5';
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 3;
+        roundRect(ctx, -w / 2, -h / 2, w, h, 10, true, true);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 16px Verdana, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('5 u', 0, 2);
+
+      } else if (it.type === 'unit') {
+        // CUBETTO BLU DA 1 (UNITÀ)
+        const sz = 42;
+        ctx.fillStyle = '#1e88e5';
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 3;
+        roundRect(ctx, -sz / 2, -sz / 2, sz, sz, 10, true, true);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        roundRect(ctx, -sz / 2 + 5, -sz / 2 + 5, sz - 10, 9, 4, true, false);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 15px Verdana, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('1 u', 0, 3);
+
+      } else if (it.type === 'bonus') {
+        // SCARABEO / STELLA BONUS DORATA
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#854d0e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = '22px Verdana, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⭐', 0, 2);
+
+      } else if (it.type === 'prank') {
+        // NUVOLETTA BIRICHINA
+        ctx.fillStyle = '#475569';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(-13, 2, 15, 0, Math.PI * 2);
+        ctx.arc(0, -6, 19, 0, Math.PI * 2);
+        ctx.arc(14, 2, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(-6, -2, 3.2, 0, Math.PI * 2);
+        ctx.arc(6, -2, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawHero() {
+      ctx.save();
+      const bounce = player.bounceTimer > 0 ? Math.sin(player.bounceTimer * 28) * 16 : 0;
+      const jump = player.happyTimer > 0 ? Math.sin(player.happyTimer * 18) * 10 : 0;
+      ctx.translate(player.x, player.y - bounce - jump);
+
+      // Ombra a terra
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 36 + bounce + jump, 34, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Zaino raccoglitore dorato
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#854d0e';
+      ctx.lineWidth = 3;
+      roundRect(ctx, -34, -26, 68, 28, 10, true, true);
+
+      if (heroType === 'roby') {
+        // 1. ROBY IL ROBOTTINO (Display sul petto con decine e unità)
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        roundRect(ctx, -26, -12, 52, 42, 12, true, true);
+
+        ctx.fillStyle = '#0f172a';
+        roundRect(ctx, -20, -4, 40, 24, 6, true, false);
+        ctx.font = '900 15px Verdana, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ff6b6b';
+        ctx.fillText(bagDa, -8, 8);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fillText(bagU, 8, 8);
+
+        ctx.fillStyle = '#f8fafc';
+        roundRect(ctx, -24, -46, 48, 32, 10, true, true);
+        ctx.beginPath();
+        ctx.moveTo(0, -46);
+        ctx.lineTo(0, -58);
+        ctx.stroke();
+        ctx.fillStyle = '#e53935';
+        ctx.beginPath();
+        ctx.arc(0, -60, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e88e5';
+        ctx.beginPath();
+        ctx.arc(-10, -32, 5, 0, Math.PI * 2);
+        ctx.arc(10, -32, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+      } else if (heroType === 'tom') {
+        // 2. ESPLORATORE TOM
+        ctx.fillStyle = '#d97706';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 3;
+        roundRect(ctx, -25, -12, 50, 42, 12, true, true);
+
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(0, -30, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.ellipse(0, -43, 28, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        roundRect(ctx, -16, -56, 32, 14, 6, true, true);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-7, -31, 3.2, 0, Math.PI * 2);
+        ctx.arc(7, -31, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+      } else {
+        // 3. FATA NUMERINA (con bacchetta magica scintillante)
+        ctx.fillStyle = '#ec4899';
+        ctx.strokeStyle = '#831843';
+        ctx.lineWidth = 3;
+        roundRect(ctx, -25, -12, 50, 42, 12, true, true);
+
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(0, -30, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Coroncina d'oro
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-14, -46);
+        ctx.lineTo(-8, -58);
+        ctx.lineTo(0, -49);
+        ctx.lineTo(8, -58);
+        ctx.lineTo(14, -46);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Bacchetta magica a destra
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(26, 2);
+        ctx.lineTo(44, -22);
+        ctx.stroke();
+        ctx.fillStyle = player.wandSparkTimer > 0 ? '#e53935' : '#facc15';
+        ctx.beginPath();
+        ctx.arc(46, -24, player.wandSparkTimer > 0 ? 10 : 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-7, -31, 3.2, 0, Math.PI * 2);
+        ctx.arc(7, -31, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function drawFrame() {
+      drawWorldBackground();
+
+      for (const it of fallingItems) drawFallingItem(it);
+      drawHero();
+
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.textAlign = 'center';
+      ctx.font = '900 20px Verdana, sans-serif';
+      for (const ft of floatingTexts) {
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+
+      for (const c of confetti) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.angle);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+        ctx.restore();
+      }
+    }
+
+    function loop(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min(0.05, (ts - lastTime) / 1000);
+      lastTime = ts;
+
+      updatePhysics(dt);
+      drawFrame();
+      requestAnimationFrame(loop);
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. INPUT TASTIERA, TRASCINAMENTO LIM E PULSANTI GIGANTI
+    // -----------------------------------------------------------------------
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.key === ' ' && bagU >= 10) activateTransformerRay();
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    function moveHeroToPointer(clientX) {
+      if (isPaused || !gameStarted) return;
+      const rect = canvas.getBoundingClientRect();
+      player.x = Math.max(48, Math.min(canvas.width - 48, clientX - rect.left));
+    }
+
+    canvas.addEventListener('mousedown', (e) => { isDragging = true; moveHeroToPointer(e.clientX); });
+    window.addEventListener('mousemove', (e) => { if (isDragging) moveHeroToPointer(e.clientX); });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches[0]) { isDragging = true; moveHeroToPointer(e.touches[0].clientX); }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (isDragging && e.touches[0]) moveHeroToPointer(e.touches[0].clientX);
+    }, { passive: true });
+    canvas.addEventListener('touchend', () => { isDragging = false; });
+
+    const btnLeft = document.getElementById('btn-left');
+    const btnRight = document.getElementById('btn-right');
+
+    ['mousedown', 'touchstart'].forEach(ev => {
+      btnLeft.addEventListener(ev, (e) => { e.preventDefault(); keys.left = true; btnLeft.classList.add('pressed'); });
+      btnRight.addEventListener(ev, (e) => { e.preventDefault(); keys.right = true; btnRight.classList.add('pressed'); });
+    });
+    ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => {
+      btnLeft.addEventListener(ev, () => { keys.left = false; btnLeft.classList.remove('pressed'); });
+      btnRight.addEventListener(ev, () => { keys.right = false; btnRight.classList.remove('pressed'); });
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      player.x = canvas.width / 2;
+      updateAllPanels();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>

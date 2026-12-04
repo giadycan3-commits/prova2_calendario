@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VERB INVADERS: Missione Grammatica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Stili personalizzati per atmosfera Neon Arcade e alta leggibilità */
+        :root {
+            --neon-purple: #c026d3;
+            --neon-blue: #00e5ff;
+            --neon-green: #00ff88;
+            --neon-yellow: #ffd600;
+            --neon-pink: #ff0055;
+            --space-bg: #070514;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--space-bg);
+            color: #ffffff;
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .font-arcade {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Effetti Neon Glow */
+        .glow-purple {
+            box-shadow: 0 0 15px rgba(192, 38, 211, 0.7), inset 0 0 10px rgba(192, 38, 211, 0.4);
+            border-color: #e879f9;
+        }
+        .glow-blue {
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.7), inset 0 0 10px rgba(0, 229, 255, 0.4);
+            border-color: #67e8f9;
+        }
+        .glow-green {
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.7), inset 0 0 10px rgba(0, 255, 136, 0.4);
+            border-color: #6ee7b7;
+        }
+        .glow-yellow {
+            box-shadow: 0 0 15px rgba(255, 214, 0, 0.7), inset 0 0 10px rgba(255, 214, 0, 0.4);
+            border-color: #fde047;
+        }
+        .glow-pink {
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.7), inset 0 0 10px rgba(255, 0, 85, 0.4);
+            border-color: #fda4af;
+        }
+
+        .text-glow-blue {
+            text-shadow: 0 0 10px #00e5ff, 0 0 20px #0088ff;
+        }
+        .text-glow-purple {
+            text-shadow: 0 0 10px #d946ef, 0 0 20px #9333ea;
+        }
+        .text-glow-yellow {
+            text-shadow: 0 0 10px #ffd600, 0 0 20px #ff8800;
+        }
+
+        /* Pulsanti Arcade 3D/Bubble */
+        .btn-arcade {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+            border-bottom-width: 4px;
+        }
+        .btn-arcade:hover {
+            transform: translateY(-2px) scale(1.02);
+            filter: brightness(1.12);
+        }
+        .btn-arcade:active {
+            transform: translateY(2px) scale(0.98);
+            border-bottom-width: 1px;
+        }
+
+        /* Animazione shake sullo schermo in caso di errore */
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-8px, 4px); }
+            40% { transform: translate(8px, -4px); }
+            60% { transform: translate(-6px, -3px); }
+            80% { transform: translate(6px, 3px); }
+        }
+        .shake-effect {
+            animation: screenShake 0.35s ease-in-out;
+        }
+
+        /* Canvas occupa lo spazio disponibile */
+        #game-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #16113a 0%, #070514 80%);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* Scrollbar personalizzata per gli Schemi Colorati */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0c29;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7e22ce;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP HUD (Sempre visibile durante il gioco) -->
+    <header id="hud-bar" class="hidden z-20 w-full bg-[#0d0926]/95 border-b-2 border-purple-500/60 px-3 py-2 flex flex-col gap-1.5 shadow-lg">
+        <!-- Riga 1: Punteggio, Combo, Vite, Controlli -->
+        <div class="flex items-center justify-between gap-2 max-w-6xl mx-auto w-full">
+            <!-- Score & Combo -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div class="bg-slate-900/90 border border-cyan-400/60 rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+                    <span class="text-xs sm:text-sm text-cyan-300 font-bold uppercase">Punti</span>
+                    <span id="hud-score" class="font-arcade text-base sm:text-xl font-black text-white">0</span>
+                </div>
+                <div id="hud-combo-badge" class="bg-purple-950/90 border border-fuchsia-400 rounded-xl px-2.5 py-1 flex items-center gap-1 transition-transform">
+                    <span class="text-xs sm:text-sm text-fuchsia-300 font-bold">COMBO</span>
+                    <span id="hud-combo" class="font-arcade text-sm sm:text-lg font-extrabold text-yellow-300">x1</span>
+                </div>
+            </div>
+
+            <!-- Lives (Cuori/Scudi) -->
+            <div id="hud-lives" class="flex items-center gap-1 text-lg sm:text-2xl" title="Vite rimaste">
+                <span>❤️</span><span>❤️</span><span>❤️</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btn-hud-cheatsheet" class="btn-arcade bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-600 font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow">
+                    <span>📖</span><span class="hidden sm:inline">Schemi</span>
+                </button>
+                <button id="btn-hud-mute" class="btn-arcade bg-slate-800 hover:bg-slate-700 text-cyan-300 border-slate-950 font-bold text-sm sm:text-base px-2.5 py-1.5 rounded-xl" title="Audio On/Off">
+                    🔊
+                </button>
+                <button id="btn-hud-menu" class="btn-arcade bg-rose-600 hover:bg-rose-500 text-white border-rose-800 font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl" title="Torna al Menu">
+                    🏠
+                </button>
+            </div>
+        </div>
+
+        <!-- Riga 2: MISSION TARGET BANNER (Ad alto contrasto e codice colore) -->
+        <div id="mission-banner" class="max-w-4xl mx-auto w-full rounded-2xl border-2 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 bg-purple-950/90 border-fuchsia-400 glow-purple transition-all duration-300">
+            <div class="flex items-center gap-2">
+                <span id="mission-wave-tag" class="bg-black/50 text-white text-xs font-arcade px-2 py-0.5 rounded-lg border border-white/20">M1 • ONDATA 1/3</span>
+                <span id="mission-target-text" class="text-sm sm:text-lg md:text-xl font-extrabold tracking-wide text-white uppercase">
+                    🎯 COLPISCI SOLO: FORMA PASSIVA
+                </span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold bg-black/40 px-2.5 py-0.5 rounded-full text-cyan-200">
+                Bersagli: <span id="hud-targets-left" class="text-yellow-300 font-arcade">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- AREA DI GIOCO PRINCIPALE -->
+    <main id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- TOAST FEEDBACK (Pop-up grammaticale non bloccante) -->
+        <div id="feedback-toast" class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-lg transition-all duration-300 opacity-0 -translate-y-4">
+            <div id="feedback-toast-box" class="rounded-2xl border-2 px-4 py-2.5 shadow-2xl backdrop-blur-md text-center font-bold text-sm sm:text-base">
+                Messaggio grammaticale
+            </div>
+        </div>
+
+        <!-- PULSANTE FUOCO MOBILE DEDICATO (Comodo su tablet/smartphone) -->
+        <button id="mobile-fire-btn" class="hidden sm:hidden fixed bottom-5 right-5 z-20 w-16 h-16 rounded-full bg-gradient-to-tr from-rose-600 to-amber-400 border-4 border-white shadow-[0_0_20px_rgba(255,0,85,0.8)] flex items-center justify-center text-2xl active:scale-90">
+            🔥
+        </button>
+
+        <!-- SCHERMATA INIZIALE (MAIN MENU) -->
+        <div id="start-screen" class="absolute inset-0 z-30 overflow-y-auto bg-[#070514]/90 backdrop-blur-sm flex flex-col items-center justify-start sm:justify-center p-4">
+            <div class="max-w-3xl w-full flex flex-col items-center text-center my-auto py-2">
+                <!-- Badge Arcade -->
+                <div class="inline-flex items-center gap-2 bg-purple-900/70 border border-fuchsia-400/70 rounded-full px-4 py-1 text-xs sm:text-sm font-bold text-fuchsia-200 mb-2">
+                    <span>🚀 GRAMMATICA ITALIANA • SCUOLA MEDIA</span>
+                </div>
+
+                <!-- Titolo -->
+                <h1 class="font-arcade text-3xl sm:text-5xl md:text-6xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-yellow-300 drop-shadow-[0_4px_18px_rgba(192,38,211,0.6)] mb-1">
+                    VERB INVADERS
+                </h1>
+                <h2 class="font-arcade text-base sm:text-xl font-bold text-cyan-300 text-glow-blue mb-4">
+                    MISSIONE GRAMMATICA
+                </h2>
+
+                <!-- Pulsanti Principali Rapidi -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mb-5">
+                    <button id="btn-open-cheatsheet" class="btn-arcade bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 border-amber-600 font-extrabold text-sm sm:text-base px-5 py-2.5 rounded-2xl flex items-center gap-2 shadow-[0_0_20px_rgba(255,214,0,0.5)]">
+                        <span class="text-xl">📖</span>
+                        <span>Schemi Colorati (Ripasso Veloce)</span>
+                    </button>
+                    <button id="btn-start-mute" class="btn-arcade bg-slate-800 hover:bg-slate-700 text-cyan-300 border-slate-950 font-bold text-sm sm:text-base px-4 py-2.5 rounded-2xl flex items-center gap-2">
+                        <span id="start-mute-icon">🔊</span>
+                        <span>Audio</span>
+                    </button>
+                </div>
+
+                <!-- Selezione delle 5 Missioni -->
+                <p class="text-slate-300 text-sm sm:text-base font-medium mb-3">
+                    Scegli la tua <span class="text-yellow-300 font-bold">Missione Spaziale</span> oppure parti dalla Missione 1:
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full mb-5">
+                    <!-- Missione 1 -->
+                    <button onclick="startMission(0)" class="btn-arcade text-left bg-purple-950/80 hover:bg-purple-900/90 border-2 border-fuchsia-400 glow-purple rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-fuchsia-600/30 border border-fuchsia-400 flex items-center justify-center text-2xl shrink-0">🟣</div>
+                        <div>
+                            <div class="text-xs font-arcade text-fuchsia-300">MISSIONE 1</div>
+                            <div class="font-bold text-base sm:text-lg text-white leading-tight">Attiva vs Passiva</div>
+                            <div class="text-xs text-purple-200 mt-0.5">Riconosci chi compie o subisce l'azione</div>
+                        </div>
+                    </button>
+
+                    <!-- Missione 2 -->
+                    <button onclick="startMission(1)" class="btn-arcade text-left bg-cyan-950/80 hover:bg-cyan-900/90 border-2 border-cyan-400 glow-blue rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-600/30 border border-cyan-400 flex items-center justify-center text-2xl shrink-0">🔵</div>
+                        <div>
+                            <div class="text-xs font-arcade text-cyan-300">MISSIONE 2</div>
+                            <div class="font-bold text-base sm:text-lg text-white leading-tight">Reciproca & Pronominali</div>
+                            <div class="text-xs text-cyan-200 mt-0.5">Azioni a vicenda e particelle inseparabili</div>
+                        </div>
+                    </button>
+
+                    <!-- Missione 3 -->
+                    <button onclick="startMission(2)" class="btn-arcade text-left bg-emerald-950/80 hover:bg-emerald-900/90 border-2 border-emerald-400 glow-green rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-600/30 border border-emerald-400 flex items-center justify-center text-2xl shrink-0">🟢</div>
+                        <div>
+                            <div class="text-xs font-arcade text-emerald-300">MISSIONE 3</div>
+                            <div class="font-bold text-base sm:text-lg text-white leading-tight">Verbi Impersonali</div>
+                            <div class="text-xs text-emerald-200 mt-0.5">Meteo, bisogno, divieti senza soggetto</div>
+                        </div>
+                    </button>
+
+                    <!-- Missione 4 -->
+                    <button onclick="startMission(3)" class="btn-arcade text-left bg-amber-950/80 hover:bg-amber-900/90 border-2 border-yellow-400 glow-yellow rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-yellow-500/30 border border-yellow-400 flex items-center justify-center text-2xl shrink-0">🟡</div>
+                        <div>
+                            <div class="text-xs font-arcade text-yellow-300">MISSIONE 4</div>
+                            <div class="font-bold text-base sm:text-lg text-white leading-tight">Si Impersonale vs Passivante</div>
+                            <div class="text-xs text-yellow-200 mt-0.5">C'è il soggetto o vale "la gente"?</div>
+                        </div>
+                    </button>
+
+                    <!-- Missione 5 (Boss Finale - Full Width) -->
+                    <button onclick="startMission(4)" class="btn-arcade sm:col-span-2 text-left bg-gradient-to-r from-rose-950/90 via-purple-950/90 to-rose-950/90 hover:brightness-110 border-2 border-rose-400 glow-pink rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-rose-600/30 border border-rose-400 flex items-center justify-center text-2xl shrink-0">🔴</div>
+                            <div>
+                                <div class="text-xs font-arcade text-rose-300">MISSIONE 5 • SFIDA FINALE</div>
+                                <div class="font-bold text-base sm:text-lg text-white leading-tight">BOSS FINALE: MIX TOTALE + POWER-UP</div>
+                                <div class="text-xs text-rose-200 mt-0.5">Tutte e 4 le regole insieme con Doppio Laser e Scudi extra!</div>
+                            </div>
+                        </div>
+                        <span class="font-arcade text-xs sm:text-sm bg-rose-500 text-white px-3 py-1.5 rounded-xl font-bold shrink-0">GIOCA ▶</span>
+                    </button>
+                </div>
+
+                <!-- Box Istruzioni Comandi -->
+                <div class="bg-slate-900/80 border border-slate-700 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-slate-300 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+                    <span>⌨️ <b>PC:</b> Frecce ◀ ▶ o A/D + Spazio per sparare</span>
+                    <span>📱 <b>Touch/Mouse:</b> Trascina la navicella e tocca per sparare</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODALE "📖 SCHEMI COLORATI" (Visual Cheat-Sheet) -->
+        <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+            <div class="bg-[#0e0a2b] border-2 border-amber-400 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-[0_0_40px_rgba(255,214,0,0.35)] overflow-hidden">
+                <!-- Header Modale -->
+                <div class="bg-gradient-to-r from-purple-900 via-indigo-900 to-purple-900 px-5 py-3.5 border-b border-amber-400/50 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl">📖</span>
+                        <h3 class="font-arcade text-base sm:text-xl font-extrabold text-yellow-300">SCHEMI COLORATI DI GRAMMATICA</h3>
+                    </div>
+                    <button id="btn-close-cheatsheet" class="btn-arcade bg-rose-600 hover:bg-rose-500 text-white border-rose-800 font-bold px-3.5 py-1.5 rounded-xl text-sm">
+                        Chiudi ✖
+                    </button>
+                </div>
+
+                <!-- Contenuto Card Visive -->
+                <div class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                    <!-- Card 1: Attiva vs Passiva -->
+                    <div class="bg-purple-950/60 border-2 border-fuchsia-400 rounded-2xl p-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🟣</span>
+                            <h4 class="font-bold text-lg text-fuchsia-300">1. Forma Attiva vs Passiva</h4>
+                        </div>
+                        <ul class="space-y-2 text-sm text-slate-100">
+                            <li class="bg-black/30 p-2 rounded-xl">
+                                <span class="text-cyan-300 font-bold">ATTIVA:</span> il soggetto <u>compie</u> l'azione.<br>
+                                <span class="text-xs text-slate-300">Es: <i>"Francesca <b>ha dipinto</b> il quadro"</i>, <i>"Andrea <b>raccoglie</b> il sasso"</i>.</span>
+                            </li>
+                            <li class="bg-black/30 p-2 rounded-xl">
+                                <span class="text-fuchsia-300 font-bold">PASSIVA:</span> il soggetto <u>subisce</u> l'azione (verbo <i>essere</i> o <i>venire</i> + participio).<br>
+                                <span class="text-xs text-slate-300">Es: <i>"Il quadro <b>è stato dipinto</b>"</i>, <i>"La lettera <b>viene consegnata</b>"</i>.</span>
+                            </li>
+                            <li class="bg-rose-950/60 border border-rose-400/50 p-2 rounded-xl text-xs">
+                                ⚠️ <b>Trucco:</b> Si trasformano al passivo <b>SOLO</b> i verbi transitivi con complemento oggetto! <i>"Luisa sorride"</i> o <i>"Luisa dipinge"</i> (senza oggetto) <b>NON</b> hanno il passivo.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 2: Riflessiva Reciproca & Pronominali -->
+                    <div class="bg-cyan-950/60 border-2 border-cyan-400 rounded-2xl p-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🔵</span>
+                            <h4 class="font-bold text-lg text-cyan-300">2. Reciproca & Verbi Pronominali</h4>
+                        </div>
+                        <ul class="space-y-2 text-sm text-slate-100">
+                            <li class="bg-black/30 p-2 rounded-xl">
+                                <span class="text-cyan-300 font-bold">RIFLESSIVA RECIPROCA:</span> due o più soggetti compiono e subiscono l'azione <u>a vicenda</u>.<br>
+                                <span class="text-xs text-slate-300">Es: <i>"Francesco e Paolo <b>si abbracciano</b>"</i>, <i>"si salutano"</i>.</span>
+                            </li>
+                            <li class="bg-black/30 p-2 rounded-xl">
+                                <span class="text-yellow-300 font-bold">VERBI PRONOMINALI:</span> la particella (<i>mi, ti, si, ci, vi</i>) fa tutt'uno col verbo e <u>non significa "me stesso"</u>.<br>
+                                <span class="text-xs text-slate-300">Es: <i><b>accorgersi, arrendersi, innamorarsi, pentirsi, lagnarsi, mi vergogno, mi addormento, ci annoiamo</b></i>.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 3: Verbi Impersonali -->
+                    <div class="bg-emerald-950/60 border-2 border-emerald-400 rounded-2xl p-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🟢</span>
+                            <h4 class="font-bold text-lg text-emerald-300">3. Verbi Impersonali</h4>
+                        </div>
+                        <p class="text-xs text-emerald-100 mb-2">Non hanno un soggetto determinato e si usano sempre alla <b>3ª persona singolare</b>:</p>
+                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-100">
+                            <li class="bg-black/30 p-2 rounded-xl">🌦️ <b>Meteo:</b> <i>piove, nevica, grandina, lampeggia, fa freddo</i>.</li>
+                            <li class="bg-black/30 p-2 rounded-xl">💡 <b>Necessità / Caso:</b> <i>bisogna, conviene, occorre, sembra, capita, succede</i>.</li>
+                            <li class="bg-black/30 p-2 rounded-xl">🚫 <b>Essere + agg./avv./nome:</b> <i>è vietato, è opportuno, è bene, è un peccato</i>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Card 4: Si Impersonale vs Si Passivante -->
+                    <div class="bg-amber-950/60 border-2 border-yellow-400 rounded-2xl p-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🟡</span>
+                            <h4 class="font-bold text-lg text-yellow-300">4. Si Impersonale vs Si Passivante</h4>
+                        </div>
+                        <ul class="space-y-2 text-sm text-slate-100">
+                            <li class="bg-black/30 p-2 rounded-xl">
+                                <span class="text-yellow-300 font-bold">SI PASSIVANTE (C'è un soggetto!):</span> il <i>si</i> rende passivo un verbo transitivo.<br>
+                                <span class="text-xs text-slate-300">Es: <i>"In questo ristorante <b>si mangia il pesce</b>"</i> (= il pesce è mangiato). <i>"<b>Si vedono</b> degli alberi"</i>.</span>
+                            </li>
+                            <li class="bg-black/30 p-2 rounded-xl">
+                                <span class="text-emerald-300 font-bold">SI IMPERSONALE (Nessun soggetto!):</span> significa <i>"la gente / tutti"</i>.<br>
+                                <span class="text-xs text-slate-300">Es: <i>"Qui <b>si mangia bene</b>"</i>, <i>"<b>Si dice</b> che..."</i>, <i>"<b>Si prega</b> di non fumare"</i>.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Footer Modale -->
+                <div class="bg-slate-950 px-5 py-3 border-t border-slate-800 flex justify-end">
+                    <button id="btn-resume-from-cheatsheet" class="btn-arcade bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-700 font-extrabold px-5 py-2 rounded-xl text-sm sm:text-base">
+                        Tutto chiaro! Torna all'azione 🚀
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- OVERLAY FINE ONDATA / MISSIONE COMPLETATA / GAME OVER -->
+        <div id="end-overlay" class="hidden absolute inset-0 z-40 bg-[#070514]/90 backdrop-blur-md flex items-center justify-center p-4">
+            <div id="end-card" class="max-w-md w-full bg-[#120d36] border-2 border-cyan-400 glow-blue rounded-3xl p-6 text-center shadow-2xl">
+                <div id="end-emoji" class="text-5xl sm:text-6xl mb-3">🏆</div>
+                <h2 id="end-title" class="font-arcade text-2xl sm:text-3xl font-black text-yellow-300 mb-2">MISSIONE COMPIUTA!</h2>
+                <p id="end-subtitle" class="text-slate-200 text-sm sm:text-base mb-4">Ottimo lavoro comandante! Hai ripulito la galassia dagli errori.</p>
+                
+                <div class="bg-black/40 border border-white/15 rounded-2xl p-3 mb-5 flex justify-around">
+                    <div>
+                        <div class="text-xs text-cyan-300 font-bold">PUNTEGGIO</div>
+                        <div id="end-score" class="font-arcade text-xl sm:text-2xl font-black text-white">0</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-fuchsia-300 font-bold">COMBO MAX</div>
+                        <div id="end-max-combo" class="font-arcade text-xl sm:text-2xl font-black text-yellow-300">x1</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                    <button id="btn-end-next" class="btn-arcade bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 border-emerald-700 font-extrabold px-5 py-3 rounded-2xl text-sm sm:text-base flex-1">
+                        Prossima Missione ▶
+                    </button>
+                    <button id="btn-end-retry" class="btn-arcade bg-purple-600 hover:bg-purple-500 text-white border-purple-900 font-bold px-4 py-3 rounded-2xl text-sm sm:text-base">
+                        Rigioca 🔄
+                    </button>
+                    <button id="btn-end-menu" class="btn-arcade bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-950 font-bold px-4 py-3 rounded-2xl text-sm sm:text-base">
+                        Menu 🏠
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * MOTORE AUDIO SINTETIZZATO RETRO ARCADE (Web Audio API - Zero file esterni)
+         * ============================================================================
+         */
+        class ArcadeAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playLaser() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+
+            playSuccess() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // Do-Mi-Sol-Do
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+                    gain.gain.setValueAtTime(0.16, now + idx * 0.045);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.16);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.045);
+                    osc.stop(now + idx * 0.045 + 0.17);
+                });
+            }
+
+            playError() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(165, now);
+                osc.frequency.linearRampToValueAtTime(95, now + 0.32);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            }
+
+            playPowerUp() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const freqs = [440, 554, 659, 880, 1108];
+                freqs.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + i * 0.05);
+                    gain.gain.setValueAtTime(0.15, now + i * 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.2);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.05);
+                    osc.stop(now + i * 0.05 + 0.21);
+                });
+            }
+
+            playWaveClear() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const melody = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                melody.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(f, now + i * 0.08);
+                    gain.gain.setValueAtTime(0.11, now + i * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.18);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.08);
+                    osc.stop(now + i * 0.08 + 0.19);
+                });
+            }
+        }
+
+        const audio = new ArcadeAudio();
+
+        /**
+         * ============================================================================
+         * DATABASE GRAMMATICALE DELLE 5 MISSIONI (Basato su schemi scuola media)
+         * ============================================================================
+         */
+        const MISSIONS = [
+            {
+                id: 1,
+                title: "Attiva vs Passiva",
+                themeClass: "bg-purple-950/90 border-fuchsia-400 glow-purple",
+                accentColor: "#e879f9",
+                waves: [
+                    {
+                        targetPrompt: "🎯 COLPISCI SOLO: FORMA PASSIVA",
+                        targets: [
+                            { text: "è stato dipinto", okMsg: "Esatto! Essere + participio = Forma Passiva!" },
+                            { text: "è raccolto", okMsg: "Bravo! Il soggetto subisce l'azione!" },
+                            { text: "viene consegnata", okMsg: "Perfetto! 'Venire' + participio = Passivo!" },
+                            { text: "fu bloccata", okMsg: "Ottimo! Passato remoto passivo!" }
+                        ],
+                        distractors: [
+                            { text: "ha dipinto", errMsg: "Attenzione! 'ha dipinto' è FORMA ATTIVA (compie l'azione)!" },
+                            { text: "raccoglie", errMsg: "No! 'raccoglie' è FORMA ATTIVA!" },
+                            { text: "pettina", errMsg: "Errore! Chi pettina compie l'azione: è ATTIVA!" },
+                            { text: "consegna", errMsg: "Attento! 'consegna' è FORMA ATTIVA!" }
+                        ]
+                    },
+                    {
+                        targetPrompt: "🎯 COLPISCI SOLO: FORMA ATTIVA",
+                        targets: [
+                            { text: "ha dipinto", okMsg: "Giusto! Il soggetto compie l'azione!" },
+                            { text: "raccoglie", okMsg: "Esatto! Verbo transitivo in forma attiva!" },
+                            { text: "ha bloccato", okMsg: "Centro! Azione compiuta dal soggetto!" },
+                            { text: "pettina", okMsg: "Grande! Forma attiva!" }
+                        ],
+                        distractors: [
+                            { text: "è stato demolito", errMsg: "No! 'è stato demolito' è FORMA PASSIVA!" },
+                            { text: "è pettinata", errMsg: "Attento! 'è pettinata' subisce l'azione (PASSIVA)!" },
+                            { text: "viene consegnata", errMsg: "Errore! 'viene consegnata' è PASSIVA!" },
+                            { text: "è raccolto", errMsg: "Sbagliato! 'è raccolto' è FORMA PASSIVA!" }
+                        ]
+                    },
+                    {
+                        targetPrompt: "🎯 COLPISCI SOLO: TRASFORMABILI AL PASSIVO",
+                        targets: [
+                            { text: "demolisce il palazzo", okMsg: "Sì! Transitivo con compl. oggetto = trasformabile!" },
+                            { text: "ha bloccato la strada", okMsg: "Perfetto! 'La strada è stata bloccata'!" },
+                            { text: "raccoglie il sasso", okMsg: "Esatto! C'è il complemento oggetto ('il sasso')!" },
+                            { text: "dipinge un quadro", okMsg: "Bravo! Qui c'è l'oggetto ('un quadro')!" }
+                        ],
+                        distractors: [
+                            { text: "Luisa sorride", errMsg: "Attenzione! 'sorride' è INTRANSITIVO: non ha il passivo!" },
+                            { text: "Il cane correva", errMsg: "No! 'correva' è INTRANSITIVO: non ha il passivo!" },
+                            { text: "Luisa dipinge", errMsg: "Trabocchetto! Manca il complemento oggetto, non si può volgere al passivo!" },
+                            { text: "Marco dorme", errMsg: "Errore! 'dorme' è INTRANSITIVO: niente passivo!" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Reciproca & Pronominali",
+                themeClass: "bg-cyan-950/90 border-cyan-400 glow-blue",
+                accentColor: "#22d3ee",
+                waves: [
+                    {
+                        targetPrompt: "🎯 COLPISCI SOLO: RIFLESSIVA RECIPROCA",
+                        targets: [
+                            { text: "si abbracciano", okMsg: "Esatto! Si abbracciano l'un l'altro a vicenda!" },
+                            { text: "si salutano", okMsg: "Bravo! Azione reciproca tra due o più soggetti!" },
+                            { text: "si aiutano", okMsg: "Perfetto! L'uno aiuta l'altro!" },
+                            { text: "si stringono la mano", okMsg: "Centro! Forma riflessiva reciproca!" }
+                        ],
+                        distractors: [
+                            { text: "abbraccia Paolo", errMsg: "No! Qui l'azione non è a vicenda: è forma attiva!" },
+                            { text: "mi vergogno", errMsg: "Attento! 'mi vergogno' è un verbo pronominale, non reciproco!" },
+                            { text: "allontana il gatto", errMsg: "Errore! Verbo transitivo attivo!" },
+                            { text: "si veste", errMsg: "No! Qui una persona veste se stessa (riflessiva propria)!" }
+                        ]
+                    },
+                    {
+                        targetPrompt: "🎯 COLPISCI SOLO: VERBI PRONOMINALI",
+                        targets: [
+                            { text: "mi vergogno", okMsg: "Esatto! 'mi' è parte integrante del verbo!" },
+                            { text: "accorgersi", okMsg: "Bravo! Verbo intransitivo solo pronominale!" },
+                            { text: "arrendersi", okMsg: "Perfetto! La particella è inseparabile!" },
+                            { text: "innamorarsi", okMsg: "Grande! Verbo pronominale!" },
+                            { text: "pentirsi", okMsg: "Centro! Verbo pronominale!" }
+                        ],
+                        distractors: [
+                            { text: "addormenta il bimbo", errMsg: "No! Senza pronome ha significato transitivo attivo!" },
+                            { text: "allontana il gatto", errMsg: "Attento! Qui non c'è la particella pronominale!" },
+                            { text: "annoia tutti", errMsg: "Errore! 'annoia' senza pronome è transitivo attivo!" },
+                            { text: "meraviglia tutti", errMsg: "Sbagliato! Manca la particella pronominale!" }
+                        ]
+                    },
+                    {
+                        targetPrompt: "🎯 COLPISCI SOLO: PRONOMINALI IN FRASE",
+                        targets: [
+                            { text: "mi addormento", okMsg: "Esatto! Significa 'prendo sonno' (pronominale)!" },
+                            { text: "si è allontanato", okMsg: "Bravo! Pronominale con significato 'è andato via'!" },
+                            { text: "ci annoiamo", okMsg: "Perfetto! Verbo pronominale!" },
+                            { text: "mi meraviglio", okMsg: "Ottimo! 'mi meraviglio' = resto stupito!" },
+                            { text: "lagnarsi", okMsg: "Centro! Verbo pronominale!" }
+                        ],
+                        distractors: [
+                            { text: "abbraccia Luca", errMsg: "No! È un verbo transitivo attivo!" },
+                            { text: "saluta gli amici", errMsg: "Errore! Qui non è né reciproco né pronominale!" },
+                            { text: "addormenta il bambino", errMsg: "Attento! Significa 'fa dormire qualcuno' (transitivo)!" },
+                            { text: "allontana la sedia", errMsg: "No! È transitivo attivo!" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Verbi Impersonali",
+                themeClass: "bg-emerald-950/90 border-emerald-400 glow-green",
+                accentColor: "#34d399",
+                waves: [
+                    {
+                        targetPrompt: "🎯 COLPISCI SOLO: IMPERSONALI ATMOSFERICI",
+                        targets: [
+                            { text: "nevica", okMsg: "Esatto! Fenomeno atmosferico = sempre impersonale!" },
+                            { text: "piove", okMsg: "Bravo! Non ha un soggetto determinato!" },
+                            { text: "grandina", okMsg: "Perfetto! Verbo atmosferico impersonale!" },
+                            { text: "lampeggia", okMsg: "Centro! 3ª persona singolare impersonale!" },
+                            { text: "fa freddo", okMsg: "Ottimo! Espressione atmosferica impersonale!" }
+                        ],
+                        distractors: [
+                            { text: "Marco corre", errMsg: "No! Qui c'è un soggetto preciso: Marco!" },
+                            { text: "Io studio", errMsg: "Attento! Il soggetto è 'Io' (1ª persona)!" },
+                            { text: "Noi partiamo", errMsg: "Errore! Il soggetto è 'Noi'!" },
+                            { text: "Tu leggi", errMsg: "Sbagliato! Il soggetto è 'Tu'!" }
+                        ]
+                    },
+                    {
+                        targetPrompt: "🎯 COLPISCI SOLO: VERBI IMPERSONALI (NECESSITÀ/CASO)",
+                        targets: [
+                            { text: "bisogna", okMsg: "Esatto! Indica necessità senza soggetto!" },
+                            { text: "conviene", okMsg: "Bravo! Verbo impersonale di convenienza!" },
+                            { text: "occorre", okMsg: "Perfetto! Verbo impersonale!" },
+                            { text: "sembra che...", okMsg: "Ottimo! Verbo impersonale di apparenza!" },
+                            { text: "capita di...", okMsg: "Centro! Indica un fatto casuale impersonale!" }
+                        ],
+                        distractors: [
+                            { text: "La maestra spiega", errMsg: "No! Il soggetto è 'La maestra'!" },
+                            { text: "Voi ascoltate", errMsg: "Errore! Il soggetto è 'Voi'!" },
+                            { text: "I ragazzi giocano", errMsg: "Attento! Il soggetto è 'I ragazzi'!" },
+                            { text: "Luca scrive", errMsg: "No! Il soggetto è 'Luca'!" }
+                        ]
+                    },
+                    {
+                        targetPrompt: "🎯 COLPISCI SOLO: ESPRESSIONI IMPERSONALI CON ESSERE",
+                        targets: [
+                            { text: "è vietato", okMsg: "Esatto! Verbo essere + aggettivo = impersonale!" },
+                            { text: "è opportuno", okMsg: "Bravo! Espressione impersonale!" },
+                            { text: "è un peccato", okMsg: "Perfetto! Verbo essere + nome = impersonale!" },
+                            { text: "è bene", okMsg: "Ottimo! Verbo essere + avverbio = impersonale!" },
+                            { text: "succede", okMsg: "Centro! Verbo impersonale!" }
+                        ],
+                        distractors: [
+                            { text: "Io sono felice", errMsg: "No! Qui il soggetto è 'Io'!" },
+                            { text: "Tu sei bravo", errMsg: "Errore! Il soggetto è 'Tu'!" },
+                            { text: "Noi leggiamo", errMsg: "Attento! Il soggetto è 'Noi'!" },
+                            { text: "Il treno parte", errMsg: "Sbagliato! Il soggetto è 'Il treno'!" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Si Impersonale vs Si Passivante",
+                themeClass: "bg-amber-950/90 border-yellow-400 glow-yellow",
+                accentColor: "#facc15",
+                waves: [
+                    {
+                        targetPrompt: "🎯 COLPISCI: SI PASSIVANTE (C'È UN SOGGETTO!)",
+                        targets: [
+                            { text: "si mangia il pesce", okMsg: "Esatto! 'il pesce' è il soggetto (= è mangiato)!" },
+                            { text: "si vede un albero", okMsg: "Bravo! 'un albero' è il soggetto che subisce!" },
+                            { text: "si vedono degli alberi", okMsg: "Perfetto! Il verbo concorda al plurale col soggetto!" },
+                            { text: "si vendono libri", okMsg: "Ottimo! 'libri' è soggetto: si passivante!" },
+                            { text: "si ascolta la musica", okMsg: "Centro! 'la musica' è soggetto!" }
+                        ],
+                        distractors: [
+                            { text: "si mangia bene", errMsg: "Attento! Non c'è oggetto/soggetto: 'bene' è avverbio -> SI IMPERSONALE!" },
+                            { text: "si dice che...", errMsg: "No! Vale 'la gente dice': è SI IMPERSONALE!" },
+                            { text: "si vive più a lungo", errMsg: "Errore! 'vivere' è intransitivo: è SI IMPERSONALE!" },
+                            { text: "si prega di non fumare", errMsg: "No! Soggetto indeterminato: è SI IMPERSONALE!" }
+                        ]
+                    },
+                    {
+                        targetPrompt: "🎯 COLPISCI: SI IMPERSONALE (SOGGETTO INDETERMINATO)",
+                        targets: [
+                            { text: "si mangia bene", okMsg: "Esatto! Significa 'la gente mangia bene'!" },
+                            { text: "si dice che...", okMsg: "Bravo! Soggetto indeterminato = Si Impersonale!" },
+                            { text: "si vive più a lungo", okMsg: "Perfetto! Nessun soggetto espresso!" },
+                            { text: "si prega di non fumare", okMsg: "Ottimo! Avviso inclusivo con Si Impersonale!" },
+                            { text: "non va bene che...", okMsg: "Centro! Espressione impersonale!" }
+                        ],
+                        distractors: [
+                            { text: "si mangia il pesce", errMsg: "Attento! Qui c'è 'il pesce' (soggetto) -> è SI PASSIVANTE!" },
+                            { text: "si vedono degli alberi", errMsg: "No! 'degli alberi' è soggetto -> è SI PASSIVANTE!" },
+                            { text: "si vendono libri", errMsg: "Errore! 'libri' è soggetto -> è SI PASSIVANTE!" },
+                            { text: "si vede un albero", errMsg: "No! 'un albero' è soggetto -> è SI PASSIVANTE!" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "BOSS FINALE: Mix Totale",
+                themeClass: "bg-rose-950/90 border-rose-400 glow-pink",
+                accentColor: "#fb7185",
+                waves: [
+                    {
+                        targetPrompt: "🎯 BOSS ONDATA 1: FORMA PASSIVA",
+                        targets: [
+                            { text: "è stato dipinto", okMsg: "Colpito! Forma Passiva!" },
+                            { text: "viene consegnata", okMsg: "Ottimo! Passivo con 'venire'!" },
+                            { text: "fu bloccata", okMsg: "Centro! Forma Passiva!" },
+                            { text: "è pettinata", okMsg: "Bravo! Forma Passiva!" }
+                        ],
+                        distractors: [
+                            { text: "ha dipinto", errMsg: "No! Questa è forma attiva!" },
+                            { text: "Luisa sorride", errMsg: "Errore! Intransitivo, non passivo!" },
+                            { text: "nevica", errMsg: "No! Questo è impersonale!" },
+                            { text: "mi vergogno", errMsg: "Attento! Questo è pronominale!" }
+                        ]
+                    },
+                    {
+                        targetPrompt: "🎯 BOSS ONDATA 2: PRONOMINALI & RECIPROCA",
+                        targets: [
+                            { text: "si abbracciano", okMsg: "Colpito! Riflessiva reciproca!" },
+                            { text: "arrendersi", okMsg: "Ottimo! Verbo pronominale!" },
+                            { text: "ci annoiamo", okMsg: "Bravo! Verbo pronominale!" },
+                            { text: "mi sono dimenticato", okMsg: "Perfetto! Pronominale!" }
+                        ],
+                        distractors: [
+                            { text: "addormenta il bimbo", errMsg: "No! Transitivo attivo!" },
+                            { text: "bisogna", errMsg: "Attento! 'bisogna' è impersonale!" },
+                            { text: "è raccolto", errMsg: "No! È forma passiva!" },
+                            { text: "piove", errMsg: "Errore! Verbo atmosferico impersonale!" }
+                        ]
+                    },
+                    {
+                        targetPrompt: "🎯 BOSS FINALE: IMPERSONALI & SI IMPERSONALE",
+                        targets: [
+                            { text: "è vietato", okMsg: "Grande! Espressione impersonale!" },
+                            { text: "si mangia bene", okMsg: "Esatto! Si impersonale!" },
+                            { text: "grandina", okMsg: "Centro! Meteo impersonale!" },
+                            { text: "si dice che...", okMsg: "Vittoria! Si impersonale!" },
+                            { text: "occorre", okMsg: "Perfetto! Verbo impersonale!" }
+                        ],
+                        distractors: [
+                            { text: "si mangia il pesce", errMsg: "Trabocchetto! C'è 'il pesce': è SI PASSIVANTE!" },
+                            { text: "si vedono alberi", errMsg: "Attento! C'è il soggetto 'alberi': è SI PASSIVANTE!" },
+                            { text: "Marco corre", errMsg: "No! C'è il soggetto 'Marco'!" },
+                            { text: "innamorarsi", errMsg: "No! È un verbo pronominale!" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * MOTORE DI GIOCO HTML5 CANVAS & LOGICA ARCADE
+         * ============================================================================
+         */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('game-container');
+
+        // Stato globale del gioco
+        const state = {
+            mode: 'MENU', // 'MENU', 'PLAYING', 'PAUSED', 'WAVE_TRANSITION', 'END'
+            missionIndex: 0,
+            waveIndex: 0,
+            score: 0,
+            combo: 1,
+            maxCombo: 1,
+            lives: 3,
+            doubleLaserTimer: 0,
+            lastTime: 0,
+            stars: [],
+            bullets: [],
+            aliens: [],
+            particles: [],
+            floatingTexts: [],
+            powerUps: [],
+            alienDir: 1,
+            alienSpeed: 38,
+            keys: { left: false, right: false, fire: false },
+            lastShotTime: 0,
+            shootCooldown: 260,
+            toastTimeout: null
+        };
+
+        // Navicella del giocatore
+        const player = {
+            x: 0,
+            y: 0,
+            width: 54,
+            height: 44,
+            speed: 480,
+            invulnerable: 0
+        };
+
+        // Riferimenti DOM
+        const hudBar = document.getElementById('hud-bar');
+        const hudScore = document.getElementById('hud-score');
+        const hudCombo = document.getElementById('hud-combo');
+        const hudComboBadge = document.getElementById('hud-combo-badge');
+        const hudLives = document.getElementById('hud-lives');
+        const hudTargetsLeft = document.getElementById('hud-targets-left');
+        const missionBanner = document.getElementById('mission-banner');
+        const missionWaveTag = document.getElementById('mission-wave-tag');
+        const missionTargetText = document.getElementById('mission-target-text');
+        const startScreen = document.getElementById('start-screen');
+        const cheatsheetModal = document.getElementById('cheatsheet-modal');
+        const endOverlay = document.getElementById('end-overlay');
+        const mobileFireBtn = document.getElementById('mobile-fire-btn');
+
+        // Ridimensionamento fluido del Canvas
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            player.y = canvas.height - 62;
+            if (player.x === 0 || player.x > canvas.width) {
+                player.x = canvas.width / 2;
+            }
+            initStars();
+        }
+
+        function initStars() {
+            state.stars = [];
+            const count = Math.floor((canvas.width * canvas.height) / 9000);
+            const colors = ['#ffffff', '#67e8f9', '#f0abfc', '#fde047'];
+            for (let i = 0; i < count; i++) {
+                state.stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2.2 + 0.6,
+                    speed: Math.random() * 35 + 12,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: Math.random() * 0.7 + 0.3
+                });
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Mostra Toast grammaticale non bloccante
+        function showToast(text, type = 'success') {
+            const toast = document.getElementById('feedback-toast');
+            const box = document.getElementById('feedback-toast-box');
+            box.textContent = text;
+
+            if (type === 'success') {
+                box.className = "rounded-2xl border-2 px-4 py-2 shadow-2xl backdrop-blur-md text-center font-bold text-xs sm:text-sm bg-emerald-950/90 border-emerald-400 text-emerald-200";
+            } else if (type === 'powerup') {
+                box.className = "rounded-2xl border-2 px-4 py-2 shadow-2xl backdrop-blur-md text-center font-bold text-xs sm:text-sm bg-cyan-950/90 border-cyan-400 text-cyan-200";
+            } else {
+                box.className = "rounded-2xl border-2 px-4 py-2.5 shadow-2xl backdrop-blur-md text-center font-bold text-xs sm:text-sm bg-rose-950/95 border-yellow-400 text-yellow-200";
+            }
+
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(state.toastTimeout);
+            state.toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, type === 'error' ? 3400 : 2100);
+        }
+
+        // Aggiorna UI dell'HUD
+        function updateHUD() {
+            hudScore.textContent = state.score;
+            hudCombo.textContent = `x${state.combo}`;
+            
+            let hearts = '';
+            for (let i = 0; i < 3; i++) {
+                hearts += i < state.lives ? '❤️' : '🖤';
+            }
+            hudLives.innerHTML = hearts;
+
+            const remainingTargets = state.aliens.filter(a => a.isTarget && a.alive).length;
+            hudTargetsLeft.textContent = remainingTargets;
+        }
+
+        // Avvia una specifica missione
+        window.startMission = function(missionIdx) {
+            audio.init();
+            state.missionIndex = missionIdx;
+            state.waveIndex = 0;
+            state.score = 0;
+            state.combo = 1;
+            state.maxCombo = 1;
+            state.lives = 3;
+            state.doubleLaserTimer = 0;
+            state.bullets = [];
+            state.particles = [];
+            state.floatingTexts = [];
+            state.powerUps = [];
+
+            startScreen.classList.add('hidden');
+            endOverlay.classList.add('hidden');
+            hudBar.classList.remove('hidden');
+            if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+                mobileFireBtn.classList.remove('hidden');
+                mobileFireBtn.classList.add('flex');
+            }
+
+            resizeCanvas();
+            player.x = canvas.width / 2;
+            loadWave();
+            state.mode = 'PLAYING';
+        };
+
+        // Carica l'ondata corrente e dispone gli alieni sullo schermo
+        function loadWave() {
+            const mission = MISSIONS[state.missionIndex];
+            const wave = mission.waves[state.waveIndex];
+
+            // Aggiorna Banner Missione
+            missionBanner.className = `max-w-4xl mx-auto w-full rounded-2xl border-2 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 transition-all duration-300 ${mission.themeClass}`;
+            missionWaveTag.textContent = `M${mission.id} • ONDATA ${state.waveIndex + 1}/${mission.waves.length}`;
+            missionTargetText.textContent = wave.targetPrompt;
+
+            // Costruisci lista alieni (Target + Distrattori mescolati)
+            const pool = [];
+            wave.targets.forEach(t => pool.push({ ...t, isTarget: true }));
+            wave.distractors.forEach(d => pool.push({ ...d, isTarget: false }));
+
+            // Mescola casualmente (Fisher-Yates)
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            // Limita a max 8 alieni su schermi piccoli per mantenere etichette grandi e leggibili
+            const maxAliens = canvas.width < 600 ? 6 : 8;
+            let selected = pool.slice(0, maxAliens);
+            // Assicuriamoci che ci siano almeno 3 bersagli corretti
+            if (selected.filter(a => a.isTarget).length < 3) {
+                selected = [
+                    ...wave.targets.slice(0, 3).map(t => ({ ...t, isTarget: true })),
+                    ...wave.distractors.slice(0, maxAliens - 3).map(d => ({ ...d, isTarget: false }))
+                ].sort(() => Math.random() - 0.5);
+            }
+
+            // Disposizione a griglia fluida su 2 righe
+            const cols = canvas.width < 640 ? 2 : Math.ceil(selected.length / 2);
+            const rows = Math.ceil(selected.length / cols);
+            const marginX = Math.max(85, canvas.width * 0.14);
+            const usableW = Math.max(160, canvas.width - marginX * 2);
+            const stepX = cols > 1 ? usableW / (cols - 1) : 0;
+            const stepY = canvas.height < 550 ? 74 : 88;
+            const startY = 58;
+
+            const spriteColors = ['#e879f9', '#22d3ee', '#34d399', '#facc15', '#fb7185'];
+
+            state.aliens = selected.map((item, idx) => {
+                const r = Math.floor(idx / cols);
+                const c = idx % cols;
+                const offsetX = (r % 2 === 1 && cols > 2) ? 18 : 0;
+                return {
+                    x: cols === 1 ? canvas.width / 2 : marginX + c * stepX + offsetX,
+                    y: startY + r * stepY,
+                    width: 44,
+                    height: 32,
+                    text: item.text,
+                    isTarget: item.isTarget,
+                    okMsg: item.okMsg || "Bersaglio centrato!",
+                    errMsg: item.errMsg || "Attenzione! Questo non è il verbo richiesto!",
+                    alive: true,
+                    color: spriteColors[idx % spriteColors.length],
+                    animPhase: idx * 0.7
+                };
+            });
+
+            state.alienDir = 1;
+            // Velocità calibrata per permettere la lettura serena dei verbi
+            const baseSpeed = canvas.width < 600 ? 24 : 36;
+            state.alienSpeed = baseSpeed + state.missionIndex * 5 + state.waveIndex * 4;
+            state.bullets = [];
+            updateHUD();
+        }
+
+        // Spara un raggio laser dalla navicella
+        function fireLaser() {
+            if (state.mode !== 'PLAYING') return;
+            const now = performance.now();
+            if (now - state.lastShotTime < state.shootCooldown) return;
+            state.lastShotTime = now;
+
+            audio.playLaser();
+
+            if (state.doubleLaserTimer > 0) {
+                state.bullets.push(
+                    { x: player.x - 14, y: player.y - 22, speed: 680, color: '#00ff88' },
+                    { x: player.x + 14, y: player.y - 22, speed: 680, color: '#00ff88' }
+                );
+            } else {
+                state.bullets.push(
+                    { x: player.x, y: player.y - 24, speed: 650, color: '#00e5ff' }
+                );
+            }
+        }
+
+        // Genera esplosione di particelle neon
+        function spawnExplosion(x, y, color, count = 24) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 220 + 50;
+                state.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: Math.random() * 4 + 2,
+                    color,
+                    life: 1.0,
+                    decay: Math.random() * 1.4 + 0.9
+                });
+            }
+        }
+
+        // Genera testo fluttuante (+100, -1 VITA, ecc.)
+        function spawnFloatingText(x, y, text, color) {
+            state.floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                life: 1.2
+            });
+        }
+
+        // Rilascia Power-Up bonus (soprattutto nella Missione 5 o con combo alte)
+        function maybeDropPowerUp(x, y) {
+            if (state.missionIndex === 4 || state.combo >= 3) {
+                if (Math.random() < 0.35) {
+                    const type = (state.lives < 3 && Math.random() < 0.45) ? 'SHIELD' : 'DOUBLE';
+                    state.powerUps.push({
+                        x,
+                        y,
+                        type,
+                        speed: 130,
+                        radius: 18
+                    });
+                }
+            }
+        }
+
+        // Gestione errore del giocatore
+        function handleMistake(reasonText, x, y) {
+            audio.playError();
+            state.combo = 1;
+            state.lives = Math.max(0, state.lives - 1);
+            player.invulnerable = 1.2;
+
+            // Effetto shake sullo schermo
+            container.classList.remove('shake-effect');
+            void container.offsetWidth;
+            container.classList.add('shake-effect');
+
+            spawnExplosion(x, y, '#ff0055', 22);
+            spawnFloatingText(x, y, 'ERRORE! -1 ❤️', '#ff4d6d');
+            showToast(`⚠️ ${reasonText}`, 'error');
+            updateHUD();
+
+            if (state.lives <= 0) {
+                triggerGameOver();
+            }
+        }
+
+        function triggerGameOver() {
+            state.mode = 'END';
+            mobileFireBtn.classList.add('hidden');
+            const endCard = document.getElementById('end-card');
+            endCard.className = "max-w-md w-full bg-[#1a091d] border-2 border-rose-500 glow-pink rounded-3xl p-6 text-center shadow-2xl";
+            document.getElementById('end-emoji').textContent = "💥";
+            document.getElementById('end-title').textContent = "NAVE DANNEGGIATA!";
+            document.getElementById('end-subtitle').textContent = "Nessun problema! Dai un'occhiata agli Schemi Colorati e riprova la missione.";
+            document.getElementById('end-score').textContent = state.score;
+            document.getElementById('end-max-combo').textContent = `x${state.maxCombo}`;
+            document.getElementById('btn-end-next').classList.add('hidden');
+            endOverlay.classList.remove('hidden');
+        }
+
+        function triggerMissionComplete() {
+            state.mode = 'END';
+            mobileFireBtn.classList.add('hidden');
+            audio.playWaveClear();
+            const endCard = document.getElementById('end-card');
+            endCard.className = "max-w-md w-full bg-[#0d1f2d] border-2 border-emerald-400 glow-green rounded-3xl p-6 text-center shadow-2xl";
+            document.getElementById('end-emoji').textContent = "🏆";
+            document.getElementById('end-title').textContent = "MISSIONE COMPIUTA!";
+            document.getElementById('end-subtitle').textContent = `Hai completato "${MISSIONS[state.missionIndex].title}" con successo!`;
+            document.getElementById('end-score').textContent = state.score;
+            document.getElementById('end-max-combo').textContent = `x${state.maxCombo}`;
+
+            const nextBtn = document.getElementById('btn-end-next');
+            if (state.missionIndex < MISSIONS.length - 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.add('hidden');
+                document.getElementById('end-title').textContent = "CAMPIONE GALATTICO! 🌟";
+                document.getElementById('end-subtitle').textContent = "Hai sconfitto il Boss Finale e padroneggiato tutti i verbi!";
+            }
+            endOverlay.classList.remove('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * LOOP DI AGGIORNAMENTO FISICA & COLLISIONI
+         * ============================================================================
+         */
+        function update(dt) {
+            // Stelle di sfondo sempre animate
+            state.stars.forEach(star => {
+                star.y += star.speed * dt;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+            });
+
+            if (state.mode !== 'PLAYING') return;
+
+            // Timer Double Laser e invulnerabilità
+            if (state.doubleLaserTimer > 0) state.doubleLaserTimer -= dt;
+            if (player.invulnerable > 0) player.invulnerable -= dt;
+
+            // Movimento giocatore da tastiera
+            if (state.keys.left) player.x -= player.speed * dt;
+            if (state.keys.right) player.x += player.speed * dt;
+            if (state.keys.fire) fireLaser();
+
+            // Limiti schermo giocatore
+            const halfW = player.width / 2 + 10;
+            player.x = Math.max(halfW, Math.min(canvas.width - halfW, player.x));
+
+            // Aggiorna proiettili
+            for (let i = state.bullets.length - 1; i >= 0; i--) {
+                const b = state.bullets[i];
+                b.y -= b.speed * dt;
+                if (b.y < -20) {
+                    state.bullets.splice(i, 1);
+                }
+            }
+
+            // Movimento formazione aliena
+            let hitEdge = false;
+            const aliveAliens = state.aliens.filter(a => a.alive);
+            aliveAliens.forEach(a => {
+                a.animPhase += dt * 4;
+                a.x += state.alienDir * state.alienSpeed * dt;
+                const cardHalf = Math.max(55, a.text.length * 4.5);
+                if (a.x + cardHalf > canvas.width - 12 || a.x - cardHalf < 12) {
+                    hitEdge = true;
+                }
+            });
+
+            if (hitEdge) {
+                state.alienDir *= -1;
+                aliveAliens.forEach(a => {
+                    a.y += 22;
+                });
+            }
+
+            // Controlla se un alieno BERSAGLIO ha raggiunto la linea di difesa in basso
+            const dangerLine = player.y - 45;
+            for (const alien of aliveAliens) {
+                if (alien.y + 32 >= dangerLine) {
+                    if (alien.isTarget) {
+                        alien.alive = false;
+                        handleMistake(`Un bersaglio corretto ("${alien.text}") è passato oltre!`, alien.x, alien.y);
+                        if (state.lives <= 0) return;
+                    } else {
+                        // I distrattori arrivati in fondo svaniscono senza penalità
+                        alien.alive = false;
+                        spawnExplosion(alien.x, alien.y, '#64748b', 10);
+                    }
+                }
+            }
+
+            // Collisioni Proiettili -> Alieni
+            for (let bi = state.bullets.length - 1; bi >= 0; bi--) {
+                const b = state.bullets[bi];
+                let bulletUsed = false;
+
+                for (const alien of aliveAliens) {
+                    if (!alien.alive) continue;
+                    // Hitbox generosa che comprende sia lo sprite sia l'etichetta del verbo
+                    const hitW = Math.max(52, alien.text.length * 4.3);
+                    const hitH = 34;
+
+                    if (Math.abs(b.x - alien.x) < hitW && Math.abs(b.y - (alien.y + 10)) < hitH) {
+                        bulletUsed = true;
+                        alien.alive = false;
+
+                        if (alien.isTarget) {
+                            // COLPO CORRETTO!
+                            audio.playSuccess();
+                            const pts = 100 * state.combo;
+                            state.score += pts;
+                            state.combo = Math.min(8, state.combo + 1);
+                            state.maxCombo = Math.max(state.maxCombo, state.combo);
+
+                            spawnExplosion(alien.x, alien.y, '#00ff88', 28);
+                            spawnFloatingText(alien.x, alien.y - 10, `+${pts}`, '#00ff88');
+                            showToast(`✅ ${alien.okMsg}`, 'success');
+                            maybeDropPowerUp(alien.x, alien.y);
+                        } else {
+                            // COLPO SBAGLIATO (Distrattore)
+                            handleMistake(alien.errMsg, alien.x, alien.y);
+                            if (state.lives <= 0) return;
+                        }
+                        break;
+                    }
+                }
+
+                if (bulletUsed) {
+                    state.bullets.splice(bi, 1);
+                }
+            }
+
+            // Aggiorna Power-Up
+            for (let pi = state.powerUps.length - 1; pi >= 0; pi--) {
+                const p = state.powerUps[pi];
+                p.y += p.speed * dt;
+                if (Math.hypot(p.x - player.x, p.y - player.y) < player.width / 2 + p.radius) {
+                    audio.playPowerUp();
+                    if (p.type === 'SHIELD') {
+                        state.lives = Math.min(3, state.lives + 1);
+                        showToast("🛡️ SCUDO RICARICATO! +1 Vita!", 'powerup');
+                        spawnFloatingText(player.x, player.y - 30, '+1 ❤️', '#00e5ff');
+                    } else {
+                        state.doubleLaserTimer = 8.0;
+                        showToast("⚡ DOPPIO LASER ATTIVO per 8 secondi!", 'powerup');
+                        spawnFloatingText(player.x, player.y - 30, 'DOPPIO LASER!', '#00ff88');
+                    }
+                    state.powerUps.splice(pi, 1);
+                    updateHUD();
+                } else if (p.y > canvas.height + 30) {
+                    state.powerUps.splice(pi, 1);
+                }
+            }
+
+            // Aggiorna Particelle
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const pt = state.particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.life -= pt.decay * dt;
+                if (pt.life <= 0) state.particles.splice(i, 1);
+            }
+
+            // Aggiorna Testi Fluttuanti
+            for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = state.floatingTexts[i];
+                ft.y -= 42 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+            }
+
+            updateHUD();
+
+            // Verifica se tutti i bersagli dell'ondata sono stati eliminati
+            const remainingTargets = state.aliens.filter(a => a.isTarget && a.alive).length;
+            if (remainingTargets === 0) {
+                // Fai teletrasportare via gli eventuali distrattori rimasti
+                state.aliens.forEach(a => {
+                    if (a.alive) {
+                        a.alive = false;
+                        spawnExplosion(a.x, a.y, '#38bdf8', 14);
+                    }
+                });
+
+                const mission = MISSIONS[state.missionIndex];
+                if (state.waveIndex < mission.waves.length - 1) {
+                    state.mode = 'WAVE_TRANSITION';
+                    audio.playWaveClear();
+                    showToast("🌟 ONDATA COMPLETATA! Preparati alla prossima...", 'powerup');
+                    setTimeout(() => {
+                        if (state.mode === 'WAVE_TRANSITION') {
+                            state.waveIndex++;
+                            loadWave();
+                            state.mode = 'PLAYING';
+                        }
+                    }, 1300);
+                } else {
+                    triggerMissionComplete();
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * RENDERING GRAFICO NEON VECTOR / PIXEL-STYLE SU CANVAS
+         * ============================================================================
+         */
+        function drawAlienSprite(alien) {
+            const { x, y, color, animPhase } = alien;
+            const pulse = Math.sin(animPhase) * 2;
+
+            ctx.save();
+            ctx.translate(x, y - 14);
+
+            // Alone neon
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = color;
+            ctx.fillStyle = color;
+
+            // Corpo navicella aliena stile pixel-arcade
+            ctx.beginPath();
+            ctx.roundRect(-18, -10, 36, 18, 6);
+            ctx.fill();
+
+            // Cupola superiore
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, -10, 8, Math.PI, 0);
+            ctx.fill();
+
+            // Tentacoli animati
+            ctx.fillStyle = color;
+            ctx.fillRect(-15, 8, 5, 5 + pulse);
+            ctx.fillRect(-3, 8, 6, 5 - pulse);
+            ctx.fillRect(10, 8, 5, 5 + pulse);
+
+            // Occhi luminosi
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#070514';
+            ctx.fillRect(-9, -4, 5, 5);
+            ctx.fillRect(4, -4, 5, 5);
+
+            ctx.restore();
+
+            // ETICHETTA AD ALTO CONTRASTO DEL VERBO (Leggibilissima)
+            ctx.save();
+            ctx.font = "700 14px 'Fredoka', sans-serif";
+            if (canvas.width >= 640) {
+                ctx.font = "700 15px 'Fredoka', sans-serif";
+            }
+            const textMetrics = ctx.measureText(alien.text);
+            const padX = 12;
+            const boxW = textMetrics.width + padX * 2;
+            const boxH = 26;
+            const boxX = x - boxW / 2;
+            const boxY = y + 3;
+
+            // Sfondo scuro con bordo neon colorato
+            ctx.fillStyle = 'rgba(10, 8, 32, 0.94)';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Testo bianco nitido
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(alien.text, x, boxY + boxH / 2 + 1);
+            ctx.restore();
+        }
+
+        function drawPlayerShip() {
+            if (player.invulnerable > 0 && Math.floor(player.invulnerable * 12) % 2 === 0) {
+                return; // Lampeggio invulnerabilità
+            }
+
+            ctx.save();
+            ctx.translate(player.x, player.y);
+
+            // Scia propulsore
+            const flameH = 12 + Math.random() * 10;
+            ctx.fillStyle = state.doubleLaserTimer > 0 ? '#00ff88' : '#00e5ff';
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = ctx.fillStyle;
+            ctx.beginPath();
+            ctx.moveTo(-8, 16);
+            ctx.lineTo(0, 16 + flameH);
+            ctx.lineTo(8, 16);
+            ctx.closePath();
+            ctx.fill();
+
+            // Ali laterali
+            ctx.fillStyle = '#c026d3';
+            ctx.shadowColor = '#e879f9';
+            ctx.beginPath();
+            ctx.moveTo(0, -24);
+            ctx.lineTo(-27, 18);
+            ctx.lineTo(-10, 12);
+            ctx.lineTo(0, 18);
+            ctx.lineTo(10, 12);
+            ctx.lineTo(27, 18);
+            ctx.closePath();
+            ctx.fill();
+
+            // Fusoliera centrale
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.moveTo(0, -26);
+            ctx.lineTo(-11, 14);
+            ctx.lineTo(11, 14);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cabina luminosa
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.ellipse(0, -4, 4.5, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Disegna stelle
+            state.stars.forEach(star => {
+                ctx.fillStyle = star.color;
+                ctx.globalAlpha = star.alpha;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            if (state.mode === 'MENU') return;
+
+            // Linea di difesa tratteggiata in basso
+            ctx.save();
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
+            ctx.setLineDash([8, 8]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, player.y - 42);
+            ctx.lineTo(canvas.width, player.y - 42);
+            ctx.stroke();
+            ctx.restore();
+
+            // Disegna Power-Up
+            state.powerUps.forEach(p => {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = p.type === 'SHIELD' ? '#00e5ff' : '#00ff88';
+                ctx.fillStyle = p.type === 'SHIELD' ? '#0891b2' : '#059669';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.font = '18px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.type === 'SHIELD' ? '🛡️' : '⚡', 0, 1);
+                ctx.restore();
+            });
+
+            // Disegna Proiettili Laser
+            state.bullets.forEach(b => {
+                ctx.save();
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = b.color;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(b.x - 3, b.y - 12, 6, 20, 3);
+                ctx.fill();
+                ctx.strokeStyle = b.color;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Disegna Alieni
+            state.aliens.forEach(alien => {
+                if (alien.alive) drawAlienSprite(alien);
+            });
+
+            // Disegna Navicella Giocatore
+            drawPlayerShip();
+
+            // Disegna Particelle
+            state.particles.forEach(pt => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pt.life);
+                ctx.fillStyle = pt.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Disegna Testi Fluttuanti
+            state.floatingTexts.forEach(ft => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.font = "900 18px 'Orbitron', sans-serif";
+                ctx.fillStyle = ft.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#000000';
+                ctx.textAlign = 'center';
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+        }
+
+        function gameLoop(timestamp) {
+            if (!state.lastTime) state.lastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+            state.lastTime = timestamp;
+
+            update(dt);
+            render();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * ============================================================================
+         * CONTROLLI TASTIERA, MOUSE E TOUCH (Desktop + Tablet/Smartphone)
+         * ============================================================================
+         */
+        window.addEventListener('keydown', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = true;
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                e.preventDefault();
+                state.keys.fire = true;
+                fireLaser();
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = false;
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') state.keys.fire = false;
+        });
+
+        // Controlli Mouse
+        let isMouseDragging = false;
+        canvas.addEventListener('mousemove', e => {
+            if (state.mode !== 'PLAYING') return;
+            const rect = canvas.getBoundingClientRect();
+            player.x = e.clientX - rect.left;
+        });
+
+        canvas.addEventListener('mousedown', e => {
+            if (state.mode !== 'PLAYING') return;
+            isMouseDragging = true;
+            const rect = canvas.getBoundingClientRect();
+            player.x = e.clientX - rect.left;
+            fireLaser();
+        });
+
+        window.addEventListener('mouseup', () => {
+            isMouseDragging = false;
+        });
+
+        // Controlli Touch (Trascina per muovere + tocca per sparare)
+        canvas.addEventListener('touchstart', e => {
+            if (state.mode !== 'PLAYING') return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            player.x = touch.clientX - rect.left;
+            fireLaser();
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', e => {
+            if (state.mode !== 'PLAYING') return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            player.x = touch.clientX - rect.left;
+        }, { passive: false });
+
+        mobileFireBtn.addEventListener('touchstart', e => {
+            e.preventDefault();
+            fireLaser();
+        }, { passive: false });
+
+        mobileFireBtn.addEventListener('click', () => fireLaser());
+
+        /**
+         * ============================================================================
+         * GESTIONE PULSANTI UI & MODALE SCHEMI COLORATI
+         * ============================================================================
+         */
+        let modeBeforeCheatsheet = 'MENU';
+
+        function openCheatsheet() {
+            modeBeforeCheatsheet = state.mode;
+            if (state.mode === 'PLAYING') {
+                state.mode = 'PAUSED';
+            }
+            cheatsheetModal.classList.remove('hidden');
+        }
+
+        function closeCheatsheet() {
+            cheatsheetModal.classList.add('hidden');
+            if (modeBeforeCheatsheet === 'PLAYING') {
+                state.mode = 'PLAYING';
+                state.lastTime = performance.now();
+            }
+        }
+
+        document.getElementById('btn-open-cheatsheet').addEventListener('click', openCheatsheet);
+        document.getElementById('btn-hud-cheatsheet').addEventListener('click', openCheatsheet);
+        document.getElementById('btn-close-cheatsheet').addEventListener('click', closeCheatsheet);
+        document.getElementById('btn-resume-from-cheatsheet').addEventListener('click', closeCheatsheet);
+
+        // Toggle Audio sincronizzato tra Start Screen e HUD
+        function handleMuteToggle() {
+            const isMuted = audio.toggleMute();
+            const icon = isMuted ? '🔇' : '🔊';
+            document.getElementById('btn-hud-mute').textContent = icon;
+            document.getElementById('start-mute-icon').textContent = icon;
+        }
+
+        document.getElementById('btn-hud-mute').addEventListener('click', handleMuteToggle);
+        document.getElementById('btn-start-mute').addEventListener('click', handleMuteToggle);
+
+        // Torna al Menu Principale
+        function returnToMenu() {
+            state.mode = 'MENU';
+            hudBar.classList.add('hidden');
+            endOverlay.classList.add('hidden');
+            mobileFireBtn.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+        document.getElementById('btn-hud-menu').addEventListener('click', returnToMenu);
+        document.getElementById('btn-end-menu').addEventListener('click', returnToMenu);
+
+        // Rigioca o Prossima Missione
+        document.getElementById('btn-end-retry').addEventListener('click', () => {
+            startMission(state.missionIndex);
+        });
+
+        document.getElementById('btn-end-next').addEventListener('click', () => {
+            if (state.missionIndex < MISSIONS.length - 1) {
+                startMission(state.missionIndex + 1);
+            }
+        });
+
+        // Avvio iniziale al caricamento pagina
+        window.onload = function () {
+            resizeCanvas();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>

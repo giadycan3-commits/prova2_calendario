@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>I Guardiani del Faraone: Space Invaders dell'Antico Egitto</title>
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM UDL: STORIA CLASSE 4a PRIMARIA - ANTICO EGITTO
+       Alta leggibilità, alto contrasto, zero dipendenze, ottimizzato LIM/Sites
+       ===================================================================== */
+    :root {
+      --egypt-night: #090e1f;
+      --egypt-navy: #111c3a;
+      --egypt-gold: #facc15;
+      --egypt-gold-dark: #a16207;
+      --egypt-amber: #f59e0b;
+      --egypt-turquoise: #06b6d4;
+      --egypt-emerald: #10b981;
+      --egypt-sand: #fef3c7;
+      --ink-dark: #0f172a;
+      --shadow-3d: 0 5px 0 rgba(9, 14, 31, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: 'Verdana', 'Segoe UI', Tahoma, Geneva, sans-serif;
+      background: linear-gradient(180deg, #070b19 0%, #111c3a 100%);
+      color: var(--ink-dark);
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      max-width: 1260px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Pulsanti 3D Tattili Accessibili */
+    .btn-udl {
+      font-family: inherit;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      font-size: 14px;
+      line-height: 1.2;
+      box-shadow: var(--shadow-3d);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+
+    .btn-udl:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-udl:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(9, 14, 31, 0.35);
+    }
+    .btn-udl:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    /* =====================================================================
+       1. BARRA SUPERIORE: ONDATE, VELOCITÀ, MODALITÀ ANSIA/VITE, AUDIO & PAUSA
+       ===================================================================== */
+    .top-hud {
+      background: var(--egypt-navy);
+      border: 3px solid var(--egypt-gold);
+      border-radius: 20px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: #ffffff;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--egypt-gold);
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-ctrl {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #475569;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .pill-ctrl.active {
+      background: var(--egypt-gold);
+      color: var(--ink-dark);
+      border-color: #78350f;
+    }
+
+    .score-pill {
+      background: #0f172a;
+      border: 2.5px solid var(--egypt-gold);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-weight: 900;
+      font-size: 14px;
+      color: #fef08a;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       2. RIQUADRO DOMANDA AD ALTA LEGGIBILITÀ + TASTO VOCALE
+       ===================================================================== */
+    .question-banner {
+      background: linear-gradient(180deg, #fffdf5 0%, #fef3c7 100%);
+      border: 4px solid var(--egypt-gold);
+      border-radius: 22px;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .wave-badge {
+      background: var(--egypt-navy);
+      color: var(--egypt-gold);
+      border: 2.5px solid var(--egypt-gold-dark);
+      border-radius: 14px;
+      padding: 6px 11px;
+      text-align: center;
+      min-width: 112px;
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      line-height: 1.38;
+      letter-spacing: 0.2px;
+    }
+
+    .kw {
+      background: #fde047;
+      color: #78350f;
+      padding: 1px 6px;
+      border-radius: 7px;
+      font-weight: 900;
+    }
+
+    .btn-listen-big {
+      background: var(--egypt-navy);
+      color: var(--egypt-gold);
+      border-color: var(--egypt-gold);
+      font-size: 17px;
+      padding: 11px 16px;
+      border-radius: 18px;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       3. ARENA DI GIOCO CANVAS (SPACE INVADERS ANTICO EGITTO)
+       ===================================================================== */
+    .arena-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 410px;
+      width: 100%;
+      border-radius: 24px;
+      border: 4px solid var(--egypt-gold);
+      overflow: hidden;
+      background: #090e1f;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+
+    canvas#egypt-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Banner di Rinforzo Positivo / Suggerimento Gentile sopra il Canvas */
+    .feedback-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 112px;
+      transform: translateX(-50%);
+      width: min(92%, 780px);
+      border-radius: 20px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 15;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      animation: popUp 0.22s ease-out;
+    }
+
+    @keyframes popUp {
+      from { transform: translate(-50%, 14px) scale(0.95); opacity: 0; }
+      to { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+
+    .feedback-toast.correct {
+      background: #ecfdf5;
+      border: 4px solid #059669;
+      color: #064e3b;
+    }
+
+    .feedback-toast.hint {
+      background: #fffbeb;
+      border: 4px solid #d97706;
+      color: #78350f;
+    }
+
+    .feedback-toast-text {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    /* Overlay Modali (Intro, Pausa LIM, Cambio Ondata, Diploma Finale) */
+    .canvas-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 25, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+      border: 5px solid var(--egypt-gold);
+      border-radius: 28px;
+      padding: 22px 26px;
+      max-width: 680px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      max-height: 92%;
+      overflow-y: auto;
+    }
+
+    .waves-select-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .wave-option-card {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .wave-option-card.selected {
+      background: #fef08a;
+      border-color: var(--ink-dark);
+      box-shadow: 0 4px 0 var(--ink-dark);
+    }
+
+    /* =====================================================================
+       4. CONTROLLI TOUCH GIGANTI IN BASSO PER LIM, PC E TABLET
+       ===================================================================== */
+    .touch-deck {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-deck {
+      padding: 13px 14px;
+      font-size: 19px;
+      font-weight: 900;
+      border-radius: 20px;
+    }
+
+    .btn-dir {
+      background: #1e293b;
+      color: var(--egypt-gold);
+      border-color: var(--egypt-gold);
+    }
+
+    .btn-dir:active, .btn-dir.pressed {
+      background: #334155;
+      transform: translateY(3px);
+    }
+
+    .btn-fire {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: var(--ink-dark);
+      border-color: #ffffff;
+      font-size: 20px;
+    }
+
+    /* =====================================================================
+       5. DIPLOMA STAMPABILE DI GUARDIANO DEL FARAONE
+       ===================================================================== */
+    .diploma-sheet {
+      background: linear-gradient(180deg, #fffdf7 0%, #fef3c7 100%);
+      border: 8px double #b45309;
+      border-radius: 22px;
+      padding: 18px 20px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .diploma-name-input {
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 3px solid var(--ink-dark);
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .question-banner { grid-template-columns: 1fr; text-align: center; gap: 8px; }
+      .question-text { font-size: 17px; }
+      .waves-select-grid { grid-template-columns: 1fr; }
+      .btn-deck { font-size: 15px; padding: 11px 8px; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #diploma-print-area, #diploma-print-area * { visibility: visible; }
+      #diploma-print-area {
+        position: fixed;
+        inset: 12px;
+        border: 8px double #b45309 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ===================================================================
+         1. BARRA SUPERIORE DI CONTROLLO (ONDATE, VELOCITÀ, MODALITÀ, PAUSA)
+         =================================================================== -->
+    <header class="top-hud">
+      <div class="brand-box">
+        <span style="font-size:28px;">𓂀</span>
+        <div>
+          <div class="brand-title">I GUARDIANI DEL FARAONE</div>
+          <div class="brand-sub">Space Invaders dell'Antico Egitto • Classe 4ª UDL</div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <!-- Selettore 3 Ondate Tematiche -->
+        <button id="hud-wave-1" class="btn-udl pill-ctrl active" onclick="selectWave(1)">Ondata 1: Nilo</button>
+        <button id="hud-wave-2" class="btn-udl pill-ctrl" onclick="selectWave(2)">Ondata 2: Faraoni</button>
+        <button id="hud-wave-3" class="btn-udl pill-ctrl" onclick="selectWave(3)">Ondata 3: Scrittura</button>
+
+        <!-- Velocità Discesa Scudi (Default: Lenta per accessibilità FIL) -->
+        <button id="btn-speed" class="btn-udl pill-ctrl" style="background:#0284c7; border-color:#bae6fd;" onclick="toggleSpeed()">
+          <span id="speed-icon">🐢</span><span id="speed-text">LENTA</span>
+        </button>
+
+        <!-- Modalità Esploratore Senza Ansia vs Sfida Vite -->
+        <button id="btn-mode" class="btn-udl pill-ctrl" style="background:#059669; border-color:#a7f3d0;" onclick="toggleAnxietyMode()">
+          <span id="mode-icon">🛡️</span><span id="mode-text">SENZA ANSIA</span>
+        </button>
+
+        <!-- Pausa LIM -->
+        <button id="btn-pause" class="btn-udl pill-ctrl" style="background:#f59e0b; color:#0f172a; border-color:#ffffff;" onclick="togglePause()">
+          <span id="pause-icon">⏸️</span><span id="pause-text">PAUSA</span>
+        </button>
+
+        <!-- Punti e Scarabei d'Oro -->
+        <div class="score-pill" title="Punteggio e Scarabei d'Oro">
+          <span>🪲 <span id="scarabs-count">0</span>/12</span>
+          <span>•</span>
+          <span>⭐ <span id="score-val">0</span></span>
+          <span id="lives-display" class="hidden">• ❤️❤️❤️</span>
+        </div>
+
+        <!-- Audio ON/OFF -->
+        <button id="btn-audio" class="btn-udl pill-ctrl" style="background:#10b981; border-color:#ffffff;" onclick="toggleAudio()">
+          <span id="audio-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         2. RIQUADRO DOMANDA AD ALTA LEGGIBILITÀ + LETTURA VOCALE
+         =================================================================== -->
+    <section class="question-banner" aria-live="polite">
+      <div class="wave-badge">
+        <div id="q-wave-label" style="font-size:11px; font-weight:800; color:#bae6fd;">ONDATA 1 • NILO</div>
+        <div id="q-progress-label" style="font-size:16px; font-weight:900;">DOMANDA 1/4</div>
+      </div>
+
+      <div id="question-text-box" class="question-text">
+        Quale grande fiume attraversa l'Egitto e rende fertile la terra?
+      </div>
+
+      <button class="btn-udl btn-listen-big" onclick="readQuestionAndOptions()" title="Ascolta la domanda e le tre risposte">
+        <span>🔊</span><span>ASCOLTA</span>
+      </button>
+    </section>
+
+    <!-- ===================================================================
+         3. ARENA DI GIOCO CANVAS + OVERLAY DIDATTICI
+         =================================================================== -->
+    <main id="arena-wrapper" class="arena-wrapper">
+      <canvas id="egypt-canvas"></canvas>
+
+      <!-- Banner Rinforzo Positivo / Suggerimento Gentile -->
+      <div id="feedback-toast" class="feedback-toast correct hidden">
+        <div id="feedback-toast-msg" class="feedback-toast-text"></div>
+        <button id="btn-next-q" class="btn-udl hidden" style="background:#059669; color:#ffffff; border-color:#064e3b; font-size:16px; padding:10px 18px; white-space:nowrap;" onclick="advanceToNextQuestion()">
+          <span>➡️</span><span>AVANTI</span>
+        </button>
+      </div>
+
+      <!-- Schermata Iniziale di Benvenuto -->
+      <div id="start-overlay" class="canvas-overlay">
+        <div class="modal-card">
+          <div style="font-size:48px;">𓂀 🪲 ☀️</div>
+          <h1 style="font-size:26px; font-weight:900; color:var(--ink-dark);">I GUARDIANI DEL FARAONE</h1>
+          <p style="font-size:16px; color:#334155; line-height:1.45;">
+            Pilota il <strong>Carro Solare di Ra</strong>, leggi o ascolta la domanda sull'<strong>Antico Egitto</strong> e colpisci con il <strong>Raggio Solare</strong> lo scudo che contiene la risposta giusta!
+          </p>
+
+          <div style="width:100%; text-align:left; font-size:13px; font-weight:900; color:#475569;">SCEGLI DA QUALE ONDATA INIZIARE:</div>
+          <div class="waves-select-grid">
+            <div id="intro-w-1" class="wave-option-card selected" onclick="pickIntroWave(1)">
+              <span style="font-size:26px;">🌊</span>
+              <span>Ondata 1</span>
+              <span style="font-size:11px; color:#475569;">Il Fiume Nilo e la Terra</span>
+            </div>
+            <div id="intro-w-2" class="wave-option-card" onclick="pickIntroWave(2)">
+              <span style="font-size:26px;">👑</span>
+              <span>Ondata 2</span>
+              <span style="font-size:11px; color:#475569;">Faraoni, Società e Piramidi</span>
+            </div>
+            <div id="intro-w-3" class="wave-option-card" onclick="pickIntroWave(3)">
+              <span style="font-size:26px;">📜</span>
+              <span>Ondata 3</span>
+              <span style="font-size:11px; color:#475569;">Scrittura, Dei e Scoperte</span>
+            </div>
+          </div>
+
+          <button class="btn-udl" style="background:#059669; color:#ffffff; border-color:#064e3b; font-size:20px; padding:14px 30px; margin-top:4px;" onclick="startMission()">
+            <span>🚀</span><span>INIZIA LA MISSIONE!</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overlay Pausa Insegnante LIM -->
+      <div id="pause-overlay" class="canvas-overlay hidden">
+        <div class="modal-card" style="max-width:460px;">
+          <div style="font-size:50px;">⏸️</div>
+          <h2 style="font-size:25px; font-weight:900;">GIOCO IN PAUSA</h2>
+          <p style="font-size:16px; color:#334155; line-height:1.45;">
+            Tempo di discussione alla LIM! Leggiamo insieme la domanda e confrontiamo le 3 risposte sugli scudi egizi.
+          </p>
+          <button class="btn-udl" style="background:#059669; color:#ffffff; font-size:19px; padding:12px 26px;" onclick="togglePause()">
+            <span>▶️</span><span>RIPRENDI IL GIOCO</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overlay Fine Ondata (Passaggio all'ondata successiva) -->
+      <div id="wave-complete-overlay" class="canvas-overlay hidden">
+        <div class="modal-card" style="max-width:500px;">
+          <div style="font-size:54px;">🪲 ⭐ 🪲</div>
+          <h2 id="wave-done-title" style="font-size:25px; font-weight:900;">ONDATA COMPLETATA!</h2>
+          <p id="wave-done-desc" style="font-size:17px; font-weight:700; color:#334155;"></p>
+          <button class="btn-udl" style="background:#059669; color:#ffffff; font-size:20px; padding:13px 26px;" onclick="goToNextWave()">
+            <span>➡️</span><span>PASSA ALL'ONDATA SUCCESSIVA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overlay Finale: Diploma di Guardiano del Faraone -->
+      <div id="diploma-overlay" class="canvas-overlay hidden">
+        <div class="modal-card" style="max-width:680px;">
+          <div id="diploma-print-area" class="diploma-sheet">
+            <div style="font-size:42px;">𓂀 👑 🪲 👑 𓂀</div>
+            <h2 style="font-size:23px; font-weight:900; color:var(--ink-dark);">DIPLOMA DI GUARDIANO DEL FARAONE</h2>
+            <p style="font-size:15px; font-weight:700; color:#334155;">Si certifica che l'Esploratore / l'Esploratrice di Classe 4ª:</p>
+            <input id="student-name-input" class="diploma-name-input" type="text" maxlength="26" placeholder="SCRIVI QUI IL TUO NOME" />
+            <p style="font-size:16px; font-weight:800; color:#065f46;">
+              Ha superato tutte le sfide sull'Antico Egitto conquistando<br />
+              <span style="font-size:20px; color:#b45309;">🪲 <span id="final-scarabs">12</span> Scarabei d'Oro e ⭐ <span id="final-score">1200</span> Punti!</span>
+            </p>
+          </div>
+
+          <div class="no-print" style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+            <button class="btn-udl" style="background:#059669; color:#ffffff; border-color:#064e3b; font-size:17px; padding:11px 20px;" onclick="window.print()">
+              <span>🖨️</span><span>STAMPA / SALVA PDF DIPLOMA</span>
+            </button>
+            <button class="btn-udl" style="background:#facc15; color:var(--ink-dark); border-color:#854d0e; font-size:17px; padding:11px 20px;" onclick="restartFullGame()">
+              <span>🔄</span><span>GIOCA DI NUOVO</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================================================================
+         4. PULSANTI TOUCH GIGANTI IN BASSO PER LIM, TABLET E PC
+         =================================================================== -->
+    <footer class="touch-deck">
+      <button id="btn-left" class="btn-udl btn-deck btn-dir">
+        <span>⬅️</span><span>SINISTRA</span>
+      </button>
+      <button id="btn-fire" class="btn-udl btn-deck btn-fire" onclick="fireSolarRay()">
+        <span>🔥</span><span>RAGGIO SOLARE</span>
+      </button>
+      <button id="btn-right" class="btn-udl btn-deck btn-dir">
+        <span>DESTRA</span><span>➡️</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ===================================================================
+       MOTORE JAVASCRIPT AUTO-CONTENUTO (12 DOMANDE, CANVAS, AUDIO & VOCE)
+       =================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. BANCA DATI DIDATTICA: 12 DOMANDE SULL'ANTICO EGITTO (CLASSE 4a)
+    // -----------------------------------------------------------------------
+    const EGYPT_WAVES = {
+      1: {
+        title: "Ondata 1: Il Fiume Nilo e la Terra",
+        shortLabel: "ONDATA 1 • NILO",
+        questions: [
+          {
+            html: 'Quale grande <span class="kw">fiume</span> attraversa l\'Egitto e rende fertile il deserto?',
+            plain: "Quale grande fiume attraversa l'Egitto e rende fertile il deserto?",
+            options: [
+              { text: "Il fiume Nilo", correct: true, feedback: "Esatto! Il fiume Nilo era la fonte di vita dell'Antico Egitto." },
+              { text: "Il fiume Tigri", correct: false, feedback: "Quello è il Tigri, un fiume della Mesopotamia! Riprova!" },
+              { text: "Il fiume Po", correct: false, feedback: "Il Po scorre in Italia! Cerca il grande fiume dell'Egitto." }
+            ]
+          },
+          {
+            html: 'Come si chiama il <span class="kw">fango nero</span> e fertile lasciato dal Nilo dopo le piene?',
+            plain: "Come si chiama il fango nero e fertile lasciato dal Nilo dopo le piene?",
+            options: [
+              { text: "Il limo", correct: true, feedback: "Esatto! Il limo rendeva i campi scuri e ricchissimi per coltivare." },
+              { text: "La sabbia", correct: false, feedback: "La sabbia è nel deserto arido! Cerca il nome del fango fertile." },
+              { text: "Il papiro", correct: false, feedback: "Il papiro è una pianta che cresceva lungo il fiume! Riprova!" }
+            ]
+          },
+          {
+            html: 'Quali erano le <span class="kw">tre stagioni</span> degli agricoltori egizi legate al Nilo?',
+            plain: "Quali erano le tre stagioni degli agricoltori egizi legate al Nilo?",
+            options: [
+              { text: "Inondazione, semina, raccolto", correct: true, feedback: "Bravissimo! Il calendario egizio seguiva proprio i ritmi del Nilo." },
+              { text: "Neve, gelo e disgelo", correct: false, feedback: "In Egitto faceva molto caldo e non nevicava! Guarda le altre risposte." },
+              { text: "Caccia, pesca e navigazione", correct: false, feedback: "Queste erano attività quotidiane, non le tre stagioni agricole!" }
+            ]
+          },
+          {
+            html: 'In quali <span class="kw">due regni</span> era diviso anticamente l\'Egitto prima di unirsi?',
+            plain: "In quali due regni era diviso anticamente l'Egitto prima di unirsi?",
+            options: [
+              { text: "Alto e Basso Egitto", correct: true, feedback: "Esatto! Alto Egitto a sud e Basso Egitto a nord sul delta del Nilo." },
+              { text: "Egitto Est e Ovest", correct: false, feedback: "Non erano divisi tra est e ovest, ma seguendo il corso del Nilo!" },
+              { text: "Egitto Grande e Piccolo", correct: false, feedback: "Riprova! I nomi dipendono da dove nasce e dove sfocia il Nilo." }
+            ]
+          }
+        ]
+      },
+      2: {
+        title: "Ondata 2: Faraoni, Società e Piramidi",
+        shortLabel: "ONDATA 2 • FARAONI",
+        questions: [
+          {
+            html: 'Chi era il <span class="kw">sovrano assoluto</span> dell\'Egitto, considerato un dio in terra?',
+            plain: "Chi era il sovrano assoluto dell'Egitto, considerato un dio in terra?",
+            options: [
+              { text: "Il Faraone", correct: true, feedback: "Esatto! Il Faraone comandava l'esercito, faceva le leggi ed era venerato come un dio." },
+              { text: "Lo Scriba", correct: false, feedback: "Lo scriba era il funzionario che sapeva leggere e scrivere! Riprova!" },
+              { text: "Il Visir", correct: false, feedback: "Il visir era il primo ministro che aiutava il sovrano, ma non era il re!" }
+            ]
+          },
+          {
+            html: 'Quali funzionari sapevano <span class="kw">leggere, scrivere</span> e contare le tasse?',
+            plain: "Quali funzionari sapevano leggere, scrivere e contare le tasse?",
+            options: [
+              { text: "Gli scribi", correct: true, feedback: "Bravissimo! Gli scribi studiavano molti anni ed erano molto rispettati." },
+              { text: "I contadini", correct: false, feedback: "I contadini lavoravano nei campi e non andavano a scuola! Riprova!" },
+              { text: "I soldati", correct: false, feedback: "I soldati difendevano i confini dell'Egitto! Cerca chi scriveva." }
+            ]
+          },
+          {
+            html: 'Per quale scopo venivano costruite le grandi <span class="kw">piramidi</span>?',
+            plain: "Per quale scopo venivano costruite le grandi piramidi?",
+            options: [
+              { text: "Tombe per i Faraoni", correct: true, feedback: "Esatto! Le piramidi custodivano il corpo e i tesori del Faraone per l'aldilà." },
+              { text: "Scuole per bambini", correct: false, feedback: "Non erano scuole! Erano monumenti funerari giganteschi." },
+              { text: "Mercati del grano", correct: false, feedback: "Il grano si conservava nei granai! Riprova!" }
+            ]
+          },
+          {
+            html: 'Come veniva chiamato il corpo del defunto <span class="kw">imbalsamato</span> e avvolto nelle bende?',
+            plain: "Come veniva chiamato il corpo del defunto imbalsamato e avvolto nelle bende?",
+            options: [
+              { text: "La mummia", correct: true, feedback: "Esatto! La mummificazione serviva a conservare il corpo per la vita eterna." },
+              { text: "La sfinge", correct: false, feedback: "La Sfinge è una grande statua con corpo di leone e testa umana! Riprova!" },
+              { text: "L'obelisco", correct: false, feedback: "L'obelisco è un alto pilastro di pietra scolpito! Cerca il corpo bendato." }
+            ]
+          }
+        ]
+      },
+      3: {
+        title: "Ondata 3: Scrittura, Dei e Scoperte",
+        shortLabel: "ONDATA 3 • SCRITTURA",
+        questions: [
+          {
+            html: 'Come si chiama la scrittura egizia fatta di <span class="kw">disegni sacri</span>?',
+            plain: "Come si chiama la scrittura egizia fatta di disegni sacri?",
+            options: [
+              { text: "I geroglifici", correct: true, feedback: "Esatto! Geroglifici significa 'segni sacri incisi' e usava centinaia di simboli." },
+              { text: "Scrittura cuneiforme", correct: false, feedback: "La scrittura cuneiforme a forma di chiodo era dei Sumeri! Riprova!" },
+              { text: "Alfabeto latino", correct: false, feedback: "L'alfabeto latino è quello dei Romani che usiamo oggi! Riprova!" }
+            ]
+          },
+          {
+            html: 'Su quale <span class="kw">foglio vegetale</span> ricavato da una pianta del Nilo scrivevano gli scribi?',
+            plain: "Su quale foglio vegetale ricavato da una pianta del Nilo scrivevano gli scribi?",
+            options: [
+              { text: "Il papiro", correct: true, feedback: "Bravissimo! Intrecciando e pressando i fusti del papiro nascevano lunghi rotoli." },
+              { text: "La pergamena", correct: false, feedback: "La pergamena era fatta con pelle di pecora! Cerca la pianta del Nilo." },
+              { text: "La corteccia", correct: false, feedback: "Gli Egizi usavano una pianta acquatica del Nilo! Riprova!" }
+            ]
+          },
+          {
+            html: 'Chi era <span class="kw">Ra</span> nella religione politeista degli Antichi Egizi?',
+            plain: "Chi era Ra nella religione politeista degli Antichi Egizi?",
+            options: [
+              { text: "Il dio del Sole", correct: true, feedback: "Esatto! Ra era il potentissimo dio del Sole, creatore della vita." },
+              { text: "Il dio del deserto", correct: false, feedback: "Seth era il dio del deserto e delle tempeste! Riprova!" },
+              { text: "La dea dei gatti", correct: false, feedback: "Bastet era la dea con testa di gatta! Cerca il dio del Sole." }
+            ]
+          },
+          {
+            html: 'Quale famosa pietra permise di <span class="kw">decifrare</span> finalmente i geroglifici?',
+            plain: "Quale famosa pietra permise di decifrare finalmente i geroglifici?",
+            options: [
+              { text: "La Stele di Rosetta", correct: true, feedback: "Fantastico! Aveva lo stesso testo scritto in geroglifico, demotico e greco antico." },
+              { text: "La Piramide di Cheope", correct: false, feedback: "Cheope è la piramide più grande di Giza! Cerca la pietra con tre scritture." },
+              { text: "La Sfinge di Giza", correct: false, feedback: "La Sfinge è una statua monumentale! Riprova!" }
+            ]
+          }
+        ]
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. STATO DEL GIOCO E CONFIGURAZIONE UDL
+    // -----------------------------------------------------------------------
+    let currentWave = 1;
+    let currentQIndex = 0;
+    let score = 0;
+    let scarabsCollected = 0;
+    let lives = 3;
+    let slowSpeed = true;      // Default Lenta per accessibilità FIL
+    let anxietyFreeMode = true; // Default Esploratore Senza Ansia
+    let audioEnabled = true;
+    let isPaused = false;
+    let gameStarted = false;
+    let questionSolved = false;
+    let solvedQuestionsSet = new Set();
+
+    // Canvas & Entità
+    const canvas = document.getElementById('egypt-canvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('arena-wrapper');
+
+    const chariot = {
+      x: 400,
+      y: 350,
+      speed: 7.5,
+      vx: 0,
+      cooldown: 0,
+      glowTimer: 0
+    };
+
+    const keys = { left: false, right: false };
+    let isDragging = false;
+    let dragMoved = false;
+
+    let solarRays = [];     // Proiettili Raggio Solare
+    let answerShields = []; // 3 Scudi Geroglifico con le risposte
+    let particles = [];
+    let confetti = [];
+    let starsBg = [];
+    let shieldDir = 1;
+    let worldClock = 0;
+    let lastTs = 0;
+    let audioCtx = null;
+
+    // -----------------------------------------------------------------------
+    // 3. AUDIO PROCEDURALE (WEB AUDIO API) & SINTESI VOCALE ITALIANA
+    // -----------------------------------------------------------------------
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!audioEnabled) return;
+      try {
+        const ac = getAudioCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        if (type === 'laser') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.16);
+        } else if (type === 'correct') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.24, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.07 + 0.36);
+            osc.connect(gain); gain.connect(ac.destination);
+            osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.38);
+          });
+        } else if (type === 'soft_miss') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.22);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.25);
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!audioEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'it-IT';
+        utter.rate = 0.92;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function readQuestionAndOptions() {
+      const qObj = EGYPT_WAVES[currentWave].questions[currentQIndex];
+      const activeOpts = answerShields.filter(s => !s.destroyed).map(s => s.text).join('. Oppure: ');
+      speakText(`${qObj.plain} Le risposte sono: ${activeOpts}.`);
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const btn = document.getElementById('btn-audio');
+      const icon = document.getElementById('audio-icon');
+      if (audioEnabled) {
+        btn.style.background = '#10b981';
+        icon.textContent = '🔊';
+        playSound('laser');
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        btn.style.background = '#64748b';
+        icon.textContent = '🔇';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. CONTROLLI CONFIGURAZIONE (ONDATE, VELOCITÀ, MODALITÀ ANSIA, PAUSA)
+    // -----------------------------------------------------------------------
+    function pickIntroWave(w) {
+      currentWave = w;
+      [1, 2, 3].forEach(i => document.getElementById(`intro-w-${i}`).classList.toggle('selected', i === w));
+    }
+
+    function startMission() {
+      document.getElementById('start-overlay').classList.add('hidden');
+      gameStarted = true;
+      selectWave(currentWave);
+    }
+
+    function selectWave(w) {
+      currentWave = w;
+      currentQIndex = 0;
+      [1, 2, 3].forEach(i => document.getElementById(`hud-wave-${i}`).classList.toggle('active', i === w));
+      document.getElementById('wave-complete-overlay').classList.add('hidden');
+      document.getElementById('diploma-overlay').classList.add('hidden');
+      loadQuestion(currentWave, currentQIndex);
+    }
+
+    function toggleSpeed() {
+      slowSpeed = !slowSpeed;
+      document.getElementById('speed-icon').textContent = slowSpeed ? '🐢' : '⚡';
+      document.getElementById('speed-text').textContent = slowSpeed ? 'LENTA' : 'NORMALE';
+      playSound('laser');
+    }
+
+    function toggleAnxietyMode() {
+      anxietyFreeMode = !anxietyFreeMode;
+      const btn = document.getElementById('btn-mode');
+      const livesEl = document.getElementById('lives-display');
+      if (anxietyFreeMode) {
+        btn.style.background = '#059669';
+        document.getElementById('mode-icon').textContent = '🛡️';
+        document.getElementById('mode-text').textContent = 'SENZA ANSIA';
+        livesEl.classList.add('hidden');
+      } else {
+        lives = 3;
+        btn.style.background = '#dc2626';
+        document.getElementById('mode-icon').textContent = '❤️';
+        document.getElementById('mode-text').textContent = 'SFIDA VITE';
+        livesEl.classList.remove('hidden');
+        updateHudStats();
+      }
+      playSound('laser');
+    }
+
+    function togglePause() {
+      if (!gameStarted) return;
+      isPaused = !isPaused;
+      document.getElementById('pause-overlay').classList.toggle('hidden', !isPaused);
+      document.getElementById('pause-icon').textContent = isPaused ? '▶️' : '⏸️';
+      document.getElementById('pause-text').textContent = isPaused ? 'RIPRENDI' : 'PAUSA';
+      if (isPaused) {
+        speakText("Gioco in pausa. Discutiamo insieme la risposta.");
+      }
+    }
+
+    function updateHudStats() {
+      document.getElementById('scarabs-count').textContent = scarabsCollected;
+      document.getElementById('score-val').textContent = score;
+      const hearts = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+      document.getElementById('lives-display').textContent = `• ${hearts}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. CARICAMENTO DOMANDA E GENERAZIONE SCUDI GEROGLIFICO
+    // -----------------------------------------------------------------------
+    function loadQuestion(waveNum, qIdx) {
+      const wave = EGYPT_WAVES[waveNum];
+      const qObj = wave.questions[qIdx];
+
+      questionSolved = false;
+      solarRays = [];
+      hideFeedbackToast();
+
+      document.getElementById('q-wave-label').textContent = wave.shortLabel;
+      document.getElementById('q-progress-label').textContent = `DOMANDA ${qIdx + 1}/4`;
+      document.getElementById('question-text-box').innerHTML = qObj.html;
+
+      // Mescola le 3 risposte e posizionale su 3 grandi Scudi Egizi ben distanziati
+      const shuffled = [...qObj.options].sort(() => Math.random() - 0.5);
+      const shieldThemes = [
+        { bg: '#1e3a8a', border: '#38bdf8', badge: '𓆣' }, // Blu Lapislazzuli
+        { bg: '#065f46', border: '#34d399', badge: '𓋹' }, // Verde Turchese
+        { bg: '#78350f', border: '#fbbf24', badge: '𓇳' }  // Oro Ocra
+      ];
+
+      const total = shuffled.length;
+      const usableW = Math.max(320, canvas.width - 80);
+      const stepX = usableW / total;
+
+      answerShields = shuffled.map((opt, idx) => ({
+        text: opt.text,
+        correct: opt.correct,
+        feedback: opt.feedback,
+        theme: shieldThemes[idx % shieldThemes.length],
+        x: 40 + stepX * (idx + 0.5),
+        y: 66,
+        w: Math.min(275, stepX - 22),
+        h: 72,
+        destroyed: false,
+        pulse: 0
+      }));
+
+      if (gameStarted) {
+        readQuestionAndOptions();
+      }
+    }
+
+    function showFeedbackToast(message, isCorrect) {
+      const toast = document.getElementById('feedback-toast');
+      const msgEl = document.getElementById('feedback-toast-msg');
+      const nextBtn = document.getElementById('btn-next-q');
+
+      toast.classList.remove('hidden', 'correct', 'hint');
+      toast.classList.add(isCorrect ? 'correct' : 'hint');
+      msgEl.textContent = (isCorrect ? '🌟 ' : '💡 ') + message;
+
+      if (isCorrect) {
+        nextBtn.classList.remove('hidden');
+      } else {
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    function hideFeedbackToast() {
+      document.getElementById('feedback-toast').classList.add('hidden');
+      document.getElementById('btn-next-q').classList.add('hidden');
+    }
+
+    function advanceToNextQuestion() {
+      if (currentQIndex < 3) {
+        currentQIndex++;
+        loadQuestion(currentWave, currentQIndex);
+      } else {
+        // Fine dell'ondata corrente
+        if (currentWave < 3) {
+          document.getElementById('wave-done-title').textContent = `${EGYPT_WAVES[currentWave].title.toUpperCase()} SUPERATA!`;
+          document.getElementById('wave-done-desc').textContent =
+            `Hai raccolto ${scarabsCollected} Scarabei d'Oro e ${score} Punti! Sei pronto per la prossima sfida?`;
+          document.getElementById('wave-complete-overlay').classList.remove('hidden');
+          speakText("Complimenti! Hai superato questa ondata! Passiamo alla prossima.");
+        } else {
+          // Tutte e 3 le ondate completate -> Diploma Finale!
+          openFinalDiploma();
+        }
+      }
+    }
+
+    function goToNextWave() {
+      document.getElementById('wave-complete-overlay').classList.add('hidden');
+      selectWave(currentWave + 1);
+    }
+
+    function openFinalDiploma() {
+      spawnGoldConfetti();
+      document.getElementById('final-scarabs').textContent = scarabsCollected;
+      document.getElementById('final-score').textContent = score;
+      document.getElementById('diploma-overlay').classList.remove('hidden');
+      speakText("Straordinario! Sei diventato un vero Guardiano del Faraone! Scrivi il tuo nome per stampare il diploma.");
+    }
+
+    function restartFullGame() {
+      score = 0;
+      scarabsCollected = 0;
+      lives = 3;
+      solvedQuestionsSet.clear();
+      updateHudStats();
+      document.getElementById('diploma-overlay').classList.add('hidden');
+      selectWave(1);
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. SPARO RAGGIO SOLARE E COLLISIONI CON GLI SCUDI RISPOSTA
+    // -----------------------------------------------------------------------
+    function fireSolarRay() {
+      if (!gameStarted || isPaused || questionSolved) return;
+      if (chariot.cooldown > 0) return;
+
+      chariot.cooldown = 0.28;
+      chariot.glowTimer = 0.2;
+      playSound('laser');
+      solarRays.push({
+        x: chariot.x,
+        y: chariot.y - 34,
+        vy: -11.5
+      });
+    }
+
+    function handleShieldHit(shield) {
+      if (shield.correct) {
+        // RISPOSTA GIUSTA!
+        questionSolved = true;
+        shield.destroyed = true;
+        playSound('correct');
+        spawnBurstParticles(shield.x, shield.y, '#facc15', 36);
+        spawnBurstParticles(shield.x, shield.y, '#38bdf8', 20);
+
+        const qKey = `${currentWave}-${currentQIndex}`;
+        if (!solvedQuestionsSet.has(qKey)) {
+          solvedQuestionsSet.add(qKey);
+          scarabsCollected += 1;
+          score += 100;
+          updateHudStats();
+        }
+
+        // Dissolvi dolcemente gli altri scudi sbagliati
+        answerShields.forEach(s => { s.destroyed = true; });
+
+        showFeedbackToast(shield.feedback, true);
+        speakText(shield.feedback);
+      } else {
+        // RISPOSTA SBAGLIATA -> Feedback UDL senza frustrazione!
+        shield.destroyed = true;
+        playSound('soft_miss');
+        spawnBurstParticles(shield.x, shield.y, '#94a3b8', 16);
+
+        if (!anxietyFreeMode) {
+          lives = Math.max(1, lives - 1); // Non azzera mai bruscamente il gioco
+          updateHudStats();
+        }
+
+        showFeedbackToast(shield.feedback, false);
+        speakText(shield.feedback);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. PARTICELLE, CORIANDOLI E AGGIORNAMENTO FISICA
+    // -----------------------------------------------------------------------
+    function spawnBurstParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 4.8;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 3 + Math.random() * 4,
+          color,
+          life: 1.0
+        });
+      }
+    }
+
+    function spawnGoldConfetti() {
+      const cols = ['#facc15', '#38bdf8', '#10b981', '#f97316', '#ffffff'];
+      for (let i = 0; i < 80; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 180,
+          vx: (Math.random() - 0.5) * 2.5,
+          vy: 2 + Math.random() * 3,
+          size: 8 + Math.random() * 6,
+          color: cols[i % cols.length],
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.14
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      const r = wrapper.getBoundingClientRect();
+      canvas.width = r.width;
+      canvas.height = r.height;
+      chariot.y = canvas.height - 54;
+      chariot.x = Math.max(54, Math.min(canvas.width - 54, chariot.x));
+
+      starsBg = [];
+      for (let i = 0; i < 55; i++) {
+        starsBg.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * (canvas.height * 0.72),
+          r: 1 + Math.random() * 2,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Ridimensiona anche gli scudi attivi se la finestra cambia larghezza
+      if (answerShields.length > 0) {
+        const usableW = Math.max(320, canvas.width - 80);
+        const stepX = usableW / answerShields.length;
+        answerShields.forEach((s, idx) => {
+          s.w = Math.min(275, stepX - 22);
+          s.x = 40 + stepX * (idx + 0.5);
+        });
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function updatePhysics(dt) {
+      if (!gameStarted || isPaused) return;
+      worldClock += dt;
+
+      // Movimento Carro Solare di Ra
+      let dir = 0;
+      if (keys.left) dir -= 1;
+      if (keys.right) dir += 1;
+      if (dir !== 0) {
+        chariot.vx = dir * chariot.speed;
+        chariot.x += chariot.vx;
+      } else {
+        chariot.vx *= 0.82;
+      }
+      chariot.x = Math.max(54, Math.min(canvas.width - 54, chariot.x));
+
+      if (chariot.cooldown > 0) chariot.cooldown = Math.max(0, chariot.cooldown - dt);
+      if (chariot.glowTimer > 0) chariot.glowTimer = Math.max(0, chariot.glowTimer - dt);
+
+      // Movimento Raggi Solari
+      for (let i = solarRays.length - 1; i >= 0; i--) {
+        const ray = solarRays[i];
+        ray.y += ray.vy;
+        if (ray.y < -20) {
+          solarRays.splice(i, 1);
+          continue;
+        }
+
+        // Controllo collisione Raggio -> Scudo Risposta
+        for (const sh of answerShields) {
+          if (sh.destroyed) continue;
+          if (Math.abs(ray.x - sh.x) < sh.w / 2 + 8 && Math.abs(ray.y - sh.y) < sh.h / 2 + 10) {
+            solarRays.splice(i, 1);
+            handleShieldHit(sh);
+            break;
+          }
+        }
+      }
+
+      // Movimento Space Invaders degli Scudi Risposta
+      const activeShields = answerShields.filter(s => !s.destroyed);
+      if (activeShields.length > 0 && !questionSolved) {
+        const horizSpeed = slowSpeed ? 0.65 : 1.35;
+        const vertSpeed = slowSpeed ? 0.14 : 0.34;
+
+        let hitEdge = false;
+        for (const sh of activeShields) {
+          sh.x += shieldDir * horizSpeed;
+          sh.y += vertSpeed;
+          if (sh.x - sh.w / 2 < 18 || sh.x + sh.w / 2 > canvas.width - 18) {
+            hitEdge = true;
+          }
+        }
+        if (hitEdge) {
+          shieldDir *= -1;
+        }
+
+        // Se gli scudi scendono troppo in basso vicino al Carro Solare, risalgono dolcemente senza Game Over!
+        const lowestY = Math.max(...activeShields.map(s => s.y));
+        if (lowestY > canvas.height - 145) {
+          activeShields.forEach(s => { s.y = 66; });
+        }
+      }
+
+      // Particelle & Coriandoli
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.028;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.angle += c.spin;
+        if (c.y > canvas.height + 20) confetti.splice(i, 1);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. DISEGNO SCENA EGIZIA, SCUDI GEROGLIFICO E CARRO SOLARE DI RA
+    // -----------------------------------------------------------------------
+    function drawEgyptBackground() {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Cielo stellato notturno sopra Giza
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, '#060a18');
+      skyGrad.addColorStop(0.65, '#111c3a');
+      skyGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Stelle scintillanti
+      for (const s of starsBg) {
+        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(worldClock * 2.2 + s.phase));
+        ctx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Luna crescente dorata
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(w - 75, 58, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090e1f';
+      ctx.beginPath();
+      ctx.arc(w - 66, 52, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Piramidi di Giza sullo sfondo
+      drawPyramid(w * 0.22, h - 32, 180, 125, '#ca8a04', '#854d0e');
+      drawPyramid(w * 0.52, h - 32, 230, 155, '#eab308', '#a16207');
+      drawPyramid(w * 0.80, h - 32, 155, 105, '#ca8a04', '#854d0e');
+
+      // Deserto dorato + Fiume Nilo scintillante in basso
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, h - 32, w, 16);
+
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, h - 16, w, 16);
+      ctx.fillStyle = '#38bdf8';
+      for (let wx = 0; wx < w; wx += 42) {
+        const offset = Math.sin(worldClock * 3 + wx * 0.06) * 2.5;
+        ctx.fillRect(wx + 6, h - 12 + offset, 22, 3);
+      }
+    }
+
+    function drawPyramid(cx, baseY, baseW, height, lightCol, darkCol) {
+      ctx.fillStyle = lightCol;
+      ctx.beginPath();
+      ctx.moveTo(cx, baseY - height);
+      ctx.lineTo(cx - baseW / 2, baseY);
+      ctx.lineTo(cx + baseW * 0.12, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = darkCol;
+      ctx.beginPath();
+      ctx.moveTo(cx, baseY - height);
+      ctx.lineTo(cx + baseW * 0.12, baseY);
+      ctx.lineTo(cx + baseW / 2, baseY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawAnswerShield(sh) {
+      if (sh.destroyed) return;
+      ctx.save();
+      ctx.translate(sh.x, sh.y);
+
+      const x = -sh.w / 2;
+      const y = -sh.h / 2;
+
+      // Ombra morbida
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      roundRect(ctx, x + 3, y + 6, sh.w, sh.h, 18, true, false);
+
+      // Cartiglio / Scudo Egizio ad alto contrasto
+      ctx.fillStyle = sh.theme.bg;
+      ctx.strokeStyle = sh.theme.border;
+      ctx.lineWidth = 4;
+      roundRect(ctx, x, y, sh.w, sh.h, 18, true, true);
+
+      // Bordo interno dorato sottile
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, x + 5, y + 5, sh.w - 10, sh.h - 10, 14, false, true);
+
+      // Testo della risposta grande e centrato (con eventuale a-capo automatico)
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const fontSize = sh.text.length > 22 ? 15 : 17;
+      ctx.font = `900 ${fontSize}px Verdana, sans-serif`;
+
+      wrapCanvasText(ctx, sh.text, 0, 1, sh.w - 22, fontSize + 4);
+
+      ctx.restore();
+    }
+
+    function wrapCanvasText(ctx, text, cx, cy, maxW, lineHeight) {
+      const words = text.split(' ');
+      const lines = [];
+      let current = words[0];
+
+      for (let i = 1; i < words.length; i++) {
+        const test = current + ' ' + words[i];
+        if (ctx.measureText(test).width <= maxW) {
+          current = test;
+        } else {
+          lines.push(current);
+          current = words[i];
+        }
+      }
+      lines.push(current);
+
+      const startY = cy - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, cx, startY + idx * lineHeight);
+      });
+    }
+
+    function drawSolarChariot() {
+      ctx.save();
+      ctx.translate(chariot.x, chariot.y);
+
+      // Propulsori solari animati sotto il carro
+      const flameH = 12 + Math.sin(worldClock * 35) * 5;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(-18, 22);
+      ctx.lineTo(-10, 22 + flameH);
+      ctx.lineTo(-2, 22);
+      ctx.moveTo(2, 22);
+      ctx.lineTo(10, 22 + flameH);
+      ctx.lineTo(18, 22);
+      ctx.fill();
+
+      // Ali di Falco dorate laterali
+      ctx.fillStyle = '#eab308';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-24, 4);
+      ctx.lineTo(-56, -8);
+      ctx.lineTo(-48, 18);
+      ctx.lineTo(-20, 20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(24, 4);
+      ctx.lineTo(56, -8);
+      ctx.lineTo(48, 18);
+      ctx.lineTo(20, 20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Scafo centrale del Carro Solare di Ra
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(0, -32);
+      ctx.lineTo(26, 18);
+      ctx.lineTo(-26, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Gemma Turchese / Scarabeo luminoso al centro
+      ctx.fillStyle = chariot.glowTimer > 0 ? '#ffffff' : '#06b6d4';
+      ctx.beginPath();
+      ctx.arc(0, 2, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawSolarRays() {
+      for (const ray of solarRays) {
+        ctx.save();
+        ctx.fillStyle = '#fde047';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 12;
+        roundRect(ctx, ray.x - 4, ray.y - 16, 8, 26, 4, true, false);
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, ray.x - 2, ray.y - 14, 4, 20, 2, true, false);
+        ctx.restore();
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function renderScene() {
+      drawEgyptBackground();
+
+      for (const sh of answerShields) drawAnswerShield(sh);
+      drawSolarRays();
+      drawSolarChariot();
+
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      for (const c of confetti) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.angle);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+        ctx.restore();
+      }
+    }
+
+    function gameLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      updatePhysics(dt);
+      renderScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. INPUT TASTIERA, TRASCINAMENTO LIM / TABLET E PULSANTI GIGANTI
+    // -----------------------------------------------------------------------
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (!questionSolved && gameStarted && !isPaused) {
+          e.preventDefault();
+          fireSolarRay();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    function moveChariotPointer(clientX) {
+      const r = canvas.getBoundingClientRect();
+      chariot.x = Math.max(54, Math.min(canvas.width - 54, clientX - r.left));
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!gameStarted || isPaused) return;
+      isDragging = true;
+      dragMoved = false;
+      moveChariotPointer(e.clientX);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (isDragging && gameStarted && !isPaused) {
+        dragMoved = true;
+        moveChariotPointer(e.clientX);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (isDragging) {
+        isDragging = false;
+        fireSolarRay(); // Tocco o rilascio trascinamento spara il Raggio Solare!
+      }
+    });
+
+    const btnLeft = document.getElementById('btn-left');
+    const btnRight = document.getElementById('btn-right');
+
+    ['pointerdown'].forEach(ev => {
+      btnLeft.addEventListener(ev, () => { keys.left = true; btnLeft.classList.add('pressed'); });
+      btnRight.addEventListener(ev, () => { keys.right = true; btnRight.classList.add('pressed'); });
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
+      btnLeft.addEventListener(ev, () => { keys.left = false; btnLeft.classList.remove('pressed'); });
+      btnRight.addEventListener(ev, () => { keys.right = false; btnRight.classList.remove('pressed'); });
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      chariot.x = canvas.width / 2;
+      loadQuestion(1, 0);
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
